@@ -1,0 +1,166 @@
+
+.confirmar-page {
+  min-height: 100vh;
+  padding: 65px 8%;
+  background: #f3f6fa;
+  color: #192b45;
+}
+
+.confirmar-header {
+  text-align: center;
+  margin-bottom: 45px;
+
+  span {
+    color: #d5a63c;
+    font-weight: 700;
+    letter-spacing: 4px;
+  }
+
+  h1 {
+    font-size: 42px;
+    margin: 15px 0;
+  }
+
+  p {
+    color: #718096;
+    font-size: 17px;
+  }
+}
+
+.confirmar-contenido {
+  display: grid;
+  grid-template-columns: 1.5fr 0.8fr;
+  gap: 30px;
+  align-items: start;
+}
+
+.formulario-pedido,
+.resumen-pedido {
+  background: white;
+  padding: 30px;
+  border-radius: 18px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+}
+
+h2 {
+  font-size: 23px;
+  margin-bottom: 25px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+
+  label {
+    font-weight: 600;
+  }
+
+  input,
+  textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #dce2ea;
+    border-radius: 9px;
+    outline: none;
+    font: inherit;
+
+    &:focus {
+      border-color: #d5a63c;
+    }
+  }
+}
+
+.opciones-entrega {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.opcion {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px;
+  border: 1px solid #dce2ea;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.btn-confirmar {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 9px;
+  background: #192b45;
+  color: white;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: #263e60;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.volver {
+  display: block;
+  text-align: center;
+  margin-top: 20px;
+  color: #192b45;
+  text-decoration: none;
+}
+
+.producto-resumen,
+.resumen-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 18px 0;
+  border-bottom: 1px solid #e7ebf0;
+}
+
+.producto-resumen p {
+  color: #718096;
+  margin: 6px 0 0;
+}
+
+.total-final {
+  margin-top: 15px;
+  color: #d5a63c;
+  font-size: 20px;
+  border-bottom: none;
+}
+
+@media (max-width: 900px) {
+  .confirmar-contenido {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .confirmar-page {
+    padding: 40px 5%;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .opciones-entrega {
+    flex-direction: column;
+  }
+}

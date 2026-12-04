@@ -1,0 +1,368 @@
+
+<section class="menu-page">
+
+  <!-- ====================================== -->
+  <!-- ENCABEZADO DEL MENÚ -->
+  <!-- ====================================== -->
+
+  <div class="menu-header">
+
+    <span>NUESTRA GASTRONOMÍA</span>
+
+    <h1>Explora nuestra carta</h1>
+
+    <p>Descubre los mejores sabores del mar peruano.</p>
+
+  </div>
+
+  <!-- ====================================== -->
+  <!-- FILTROS DE CATEGORÍAS -->
+  <!-- ====================================== -->
+
+  <div class="filtros">
+
+    <button
+      type="button"
+      *ngFor="let categoria of categorias"
+      [class.activo]="categoriaSeleccionada === categoria"
+      (click)="seleccionarCategoria(categoria)">
+
+      {{ categoria }}
+
+    </button>
+
+  </div>
+
+  <!-- ====================================== -->
+  <!-- CARGANDO PRODUCTOS -->
+  <!-- ====================================== -->
+
+  <div class="mensaje-carga" *ngIf="cargando">
+
+    <p>Cargando nuestra carta...</p>
+
+  </div>
+
+  <!-- ====================================== -->
+  <!-- ERROR DE CONEXIÓN -->
+  <!-- ====================================== -->
+
+  <div class="mensaje-error" *ngIf="errorCarga">
+
+    <p>{{ errorCarga }}</p>
+
+    <button
+      type="button"
+      (click)="listarProductos()">
+
+      Reintentar
+
+    </button>
+
+  </div>
+
+  <!-- ====================================== -->
+  <!-- LISTADO DE PRODUCTOS -->
+  <!-- ====================================== -->
+
+  <div
+    class="productos-grid"
+    *ngIf="!cargando && !errorCarga">
+
+    <article
+      class="producto-card"
+      *ngFor="let producto of productosFiltrados">
+
+      <!-- ================================== -->
+      <!-- IMAGEN PRINCIPAL -->
+      <!-- ================================== -->
+
+      <div class="imagen-container">
+
+        <img
+          [src]="producto.imagenActual"
+          [alt]="producto.nombre"
+          loading="lazy"
+          (click)="abrirVisor(producto)"
+          (error)="$any($event.target).src = 'assets/imagenes/producto-sin-imagen.png'"
+          class="imagen-producto">
+
+        <!-- Estado del producto -->
+
+        <span
+          class="estado"
+          [class.agotado]="!producto.disponible">
+
+          {{ producto.disponible ? 'Disponible' : 'Agotado' }}
+
+        </span>
+
+        <!-- Indicador de galería -->
+
+        <span
+          class="contador-imagenes"
+          *ngIf="producto.imagenes.length > 1">
+
+          <span>▧</span>
+
+          {{ producto.imagenes.length }} fotografías
+
+        </span>
+
+        <!-- Botón abrir galería -->
+
+        <button
+          type="button"
+          class="btn-ver-galeria"
+          *ngIf="producto.imagenes.length > 1"
+          (click)="abrirVisor(producto)"
+          aria-label="Ver galería de fotografías">
+
+          <span>⌕</span>
+
+          Ver fotografías
+
+        </button>
+
+      </div>
+
+      <!-- ================================== -->
+      <!-- MINIATURAS DE LA GALERÍA -->
+      <!-- ================================== -->
+
+      <div
+        class="miniaturas-galeria"
+        *ngIf="producto.imagenes.length > 1">
+
+        <button
+          type="button"
+          class="miniatura"
+          *ngFor="
+            let imagen of producto.imagenes;
+            let i = index
+          "
+          [class.miniatura-activa]="producto.indiceImagenActual === i"
+          (click)="seleccionarImagen(producto, i)"
+          [attr.aria-label]="'Ver fotografía ' + (i + 1)">
+
+          <img
+            [src]="imagen"
+            [alt]="producto.nombre + ' fotografía ' + (i + 1)"
+            loading="lazy">
+
+        </button>
+
+      </div>
+
+      <!-- ================================== -->
+      <!-- INFORMACIÓN DEL PRODUCTO -->
+      <!-- ================================== -->
+
+      <div class="producto-info">
+
+        <span class="categoria">
+
+          {{ producto.categoria }}
+
+        </span>
+
+        <h3>
+
+          {{ producto.nombre }}
+
+        </h3>
+
+        <p>
+
+          {{ producto.descripcion }}
+
+        </p>
+
+        <!-- ================================== -->
+        <!-- PRECIO Y CARRITO -->
+        <!-- ================================== -->
+
+        <div class="producto-footer">
+
+          <strong>
+
+            S/ {{ producto.precio | number:'1.2-2' }}
+
+          </strong>
+
+          <button
+            type="button"
+            [disabled]="!producto.disponible"
+            (click)="agregarAlCarrito(producto)">
+
+            Agregar
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </article>
+
+  </div>
+
+  <!-- ====================================== -->
+  <!-- SIN PRODUCTOS -->
+  <!-- ====================================== -->
+
+  <div
+    class="sin-productos"
+    *ngIf="
+      !cargando &&
+      !errorCarga &&
+      productosFiltrados.length === 0
+    ">
+
+    No hay productos disponibles en esta categoría.
+
+  </div>
+
+</section>
+
+
+<!-- ========================================== -->
+<!-- VISOR AMPLIADO DE FOTOGRAFÍAS -->
+<!-- ========================================== -->
+
+<div
+  class="visor-galeria"
+  *ngIf="productoEnVisor as producto"
+  (click)="cerrarVisor()">
+
+  <div
+    class="visor-contenido"
+    (click)="$event.stopPropagation()">
+
+    <!-- ====================================== -->
+    <!-- ENCABEZADO DEL VISOR -->
+    <!-- ====================================== -->
+
+    <div class="visor-header">
+
+      <div>
+
+        <span>GALERÍA DE FOTOGRAFÍAS</span>
+
+        <h2>{{ producto.nombre }}</h2>
+
+      </div>
+
+      <button
+        type="button"
+        class="btn-cerrar-visor"
+        (click)="cerrarVisor()"
+        aria-label="Cerrar galería">
+
+        &times;
+
+      </button>
+
+    </div>
+
+    <!-- ====================================== -->
+    <!-- IMAGEN AMPLIADA Y NAVEGACIÓN TÁCTIL -->
+    <!-- ====================================== -->
+
+    <div
+      class="visor-imagen-container"
+      (touchstart)="iniciarDeslizamiento($event)"
+      (touchend)="finalizarDeslizamiento($event)"
+      (touchcancel)="cancelarDeslizamiento()">
+
+      <!-- FOTOGRAFÍA ANTERIOR -->
+
+      <button
+        type="button"
+        class="visor-flecha visor-anterior"
+        *ngIf="producto.imagenes.length > 1"
+        (click)="anteriorVisor()"
+        aria-label="Fotografía anterior">
+
+        &#10094;
+
+      </button>
+
+      <!-- FOTOGRAFÍA ACTUAL -->
+
+      <img
+        [src]="imagenVisorActual"
+        [alt]="producto.nombre"
+        class="visor-imagen">
+
+      <!-- FOTOGRAFÍA SIGUIENTE -->
+
+      <button
+        type="button"
+        class="visor-flecha visor-siguiente"
+        *ngIf="producto.imagenes.length > 1"
+        (click)="siguienteVisor()"
+        aria-label="Fotografía siguiente">
+
+        &#10095;
+
+      </button>
+
+    </div>
+
+    <!-- ====================================== -->
+    <!-- CONTADOR DE FOTOGRAFÍAS -->
+    <!-- ====================================== -->
+
+    <div class="visor-contador">
+
+      Fotografía {{ indiceVisor + 1 }}
+      de {{ producto.imagenes.length }}
+
+    </div>
+
+    <!-- ====================================== -->
+    <!-- MINIATURAS DEL VISOR -->
+    <!-- ====================================== -->
+
+    <div
+      class="visor-miniaturas"
+      *ngIf="producto.imagenes.length > 1">
+
+      <button
+        type="button"
+        *ngFor="
+          let imagen of producto.imagenes;
+          let i = index
+        "
+        [class.miniatura-activa]="indiceVisor === i"
+        (click)="indiceVisor = i"
+        [attr.aria-label]="'Seleccionar fotografía ' + (i + 1)">
+
+        <img
+          [src]="imagen"
+          [alt]="'Fotografía ' + (i + 1)">
+
+      </button>
+
+    </div>
+
+    <!-- ====================================== -->
+    <!-- INFORMACIÓN DEL PRODUCTO -->
+    <!-- ====================================== -->
+
+    <div class="visor-info">
+
+      <h3>{{ producto.nombre }}</h3>
+
+      <strong>
+
+        S/ {{ producto.precio | number:'1.2-2' }}
+
+      </strong>
+
+    </div>
+
+  </div>
+
+</div>

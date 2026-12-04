@@ -1,0 +1,832 @@
+
+<div class="clientes-container">
+
+  <!-- ===================================== -->
+  <!-- ENCABEZADO -->
+  <!-- ===================================== -->
+
+  <div class="page-header">
+    <div>
+      <h1>Gestión de clientes</h1>
+      <p>Administra y consulta los clientes registrados en Sabor Marino.</p>
+    </div>
+
+    <button
+      class="btn-refresh"
+      type="button"
+      (click)="listarClientes()"
+      [disabled]="cargando">
+      <span>↻</span> Actualizar
+    </button>
+  </div>
+
+  <!-- MENSAJE DE ÉXITO -->
+  <div class="alert-success" *ngIf="mensajeEdicion">
+    <span>✓</span>
+    {{ mensajeEdicion }}
+  </div>
+
+  <!-- ERROR GENERAL -->
+  <div class="alert-error" *ngIf="error">
+    {{ error }}
+    <button type="button" (click)="listarClientes()">Reintentar</button>
+  </div>
+
+  <!-- ===================================== -->
+  <!-- TARJETAS DE RESUMEN -->
+  <!-- ===================================== -->
+
+  <div class="resumen-grid">
+
+    <div class="resumen-card">
+      <div class="resumen-icon total-icon">👥</div>
+      <div>
+        <span>Total de clientes</span>
+        <h2>{{ totalClientes }}</h2>
+      </div>
+    </div>
+
+    <div class="resumen-card">
+      <div class="resumen-icon correo-icon">✉️</div>
+      <div>
+        <span>Con correo registrado</span>
+        <h2>{{ clientesConCorreo }}</h2>
+      </div>
+    </div>
+
+    <div class="resumen-card">
+      <div class="resumen-icon pendiente-icon">📱</div>
+      <div>
+        <span>Sin correo registrado</span>
+        <h2>{{ clientesSinCorreo }}</h2>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===================================== -->
+  <!-- BUSCADOR -->
+  <!-- ===================================== -->
+
+  <div class="filtros-container">
+    <div class="busqueda">
+      <span>🔍</span>
+
+      <input
+        type="text"
+        placeholder="Buscar por nombre, teléfono, correo o código..."
+        [(ngModel)]="buscando"
+        (ngModelChange)="aplicarFiltros()">
+    </div>
+  </div>
+
+  <!-- ===================================== -->
+  <!-- TABLA DE CLIENTES -->
+  <!-- ===================================== -->
+
+  <div class="tabla-container">
+
+    <div class="tabla-header">
+      <div>
+        <h2>Clientes registrados</h2>
+        <p>Listado de clientes almacenados en PostgreSQL.</p>
+      </div>
+
+      <span class="cantidad-resultados">
+        {{ clientesFiltrados.length }} resultados
+      </span>
+    </div>
+
+    <!-- CARGANDO -->
+    <div class="estado-cargando" *ngIf="cargando">
+      <div class="spinner"></div>
+      <p>Cargando clientes...</p>
+    </div>
+
+    <!-- TABLA -->
+    <div class="tabla-scroll" *ngIf="!cargando">
+
+      <table *ngIf="clientesFiltrados.length > 0">
+
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Nombre completo</th>
+            <th>Teléfono</th>
+            <th>Correo electrónico</th>
+            <th>Fecha de registro</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let cliente of clientesFiltrados">
+
+            <td>
+              <strong>#{{ cliente.idCliente }}</strong>
+            </td>
+
+            <td>
+              <div class="cliente-info">
+                <div class="cliente-avatar">
+                  {{ cliente.nombre.charAt(0).toUpperCase() }}
+                </div>
+
+                <strong>{{ cliente.nombre }}</strong>
+              </div>
+            </td>
+
+            <td>
+              <span class="dato-contacto">
+                {{ cliente.telefono }}
+              </span>
+            </td>
+
+            <td>
+              <span *ngIf="cliente.correo; else sinCorreo">
+                {{ cliente.correo }}
+              </span>
+
+              <ng-template #sinCorreo>
+                <span class="sin-dato">No registrado</span>
+              </ng-template>
+            </td>
+
+            <td>
+              {{ formatoFecha(cliente.fechaRegistro) }}
+            </td>
+
+            <td>
+              <div class="acciones-cliente">
+
+                <button
+                  class="btn-ver-detalles"
+                  type="button"
+                  (click)="abrirDetalles(cliente)">
+                  <span>👁</span> Ver ficha
+                </button>
+
+                <button
+                  class="btn-editar-cliente"
+                  type="button"
+                  (click)="abrirEdicion(cliente)">
+                  <span>✏️</span> Editar
+                </button>
+
+              </div>
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+      <!-- SIN RESULTADOS -->
+      <div
+        class="sin-resultados"
+        *ngIf="clientesFiltrados.length === 0">
+
+        <div class="sin-resultados-icon">📭</div>
+
+        <h3>No se encontraron clientes</h3>
+
+        <p>No hay clientes que coincidan con la búsqueda.</p>
+
+        <button
+          type="button"
+          (click)="buscando = ''; aplicarFiltros()">
+          Limpiar búsqueda
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- INFORMACIÓN INFERIOR -->
+  <div class="informacion-clientes">
+    <span>●</span>
+    Información obtenida desde PostgreSQL.
+  </div>
+
+</div>
+
+
+<!-- ===================================== -->
+<!-- MODAL: FICHA DEL CLIENTE -->
+<!-- ===================================== -->
+
+<div
+  class="modal-overlay"
+  *ngIf="mostrarModal"
+  (click)="cerrarDetalles()">
+
+  <div
+    class="modal-clientes"
+    (click)="$event.stopPropagation()">
+
+    <!-- ENCABEZADO -->
+    <div class="modal-header">
+
+      <div>
+        <span class="modal-subtitulo">INFORMACIÓN DEL CLIENTE</span>
+
+        <h2>
+          {{ clienteSeleccionado?.nombre || 'Ficha del cliente' }}
+        </h2>
+      </div>
+
+      <button
+        class="btn-cerrar"
+        type="button"
+        (click)="cerrarDetalles()">
+        ✕
+      </button>
+
+    </div>
+
+    <!-- CARGANDO CLIENTE -->
+    <div class="estado-cargando" *ngIf="cargandoCliente">
+      <div class="spinner"></div>
+      <p>Consultando información del cliente...</p>
+    </div>
+
+    <!-- ERROR CLIENTE -->
+    <div class="alert-error" *ngIf="errorCliente">
+      {{ errorCliente }}
+    </div>
+
+    <!-- DATOS DEL CLIENTE -->
+    <div
+      class="seccion-cliente"
+      *ngIf="clienteSeleccionado && !cargandoCliente">
+
+      <h3>👤 Datos personales y contacto</h3>
+
+      <div class="modal-info">
+
+        <div class="info-item">
+          <span>Código de cliente</span>
+          <strong>#{{ clienteSeleccionado.idCliente }}</strong>
+        </div>
+
+        <div class="info-item">
+          <span>Nombre completo</span>
+          <strong>{{ clienteSeleccionado.nombre }}</strong>
+        </div>
+
+        <div class="info-item">
+          <span>Teléfono</span>
+          <strong>{{ clienteSeleccionado.telefono }}</strong>
+        </div>
+
+        <div class="info-item">
+          <span>Correo electrónico</span>
+          <strong>
+            {{ clienteSeleccionado.correo || 'No registrado' }}
+          </strong>
+        </div>
+
+        <div class="info-item info-direccion">
+          <span>Fecha de registro</span>
+          <strong>
+            {{ formatoFecha(clienteSeleccionado.fechaRegistro) }}
+          </strong>
+        </div>
+
+      </div>
+
+      <!-- BOTÓN EDITAR DESDE LA FICHA -->
+      <div class="acciones-ficha">
+        <button
+          type="button"
+          class="btn-editar-cliente"
+          (click)="abrirEdicion(clienteSeleccionado)">
+          ✏️ Editar datos del cliente
+        </button>
+      </div>
+
+    </div>
+
+    <!-- RESUMEN DEL HISTORIAL -->
+    <div
+      class="resumen-historial"
+      *ngIf="!cargandoHistorial && !errorHistorial">
+
+      <div class="historial-card">
+        <span>Total de pedidos</span>
+        <strong>{{ totalPedidosCliente }}</strong>
+      </div>
+
+      <div class="historial-card">
+        <span>Total de pedidos registrados (S/)</span>
+        <strong>
+          {{ totalGastadoCliente | number:'1.2-2' }}
+        </strong>
+      </div>
+
+    </div>
+
+    <!-- ===================================== -->
+    <!-- HISTORIAL DE PEDIDOS -->
+    <!-- ===================================== -->
+
+    <div class="seccion-historial">
+
+      <h3>🛒 Historial de pedidos</h3>
+
+      <!-- CARGANDO HISTORIAL -->
+      <div class="estado-cargando" *ngIf="cargandoHistorial">
+        <div class="spinner"></div>
+        <p>Cargando historial de pedidos...</p>
+      </div>
+
+      <!-- ERROR HISTORIAL -->
+      <div class="alert-error" *ngIf="errorHistorial">
+        {{ errorHistorial }}
+      </div>
+
+      <!-- TABLA HISTORIAL -->
+      <div
+        class="tabla-scroll"
+        *ngIf="!cargandoHistorial && !errorHistorial">
+
+        <table *ngIf="historialPedidos.length > 0">
+
+          <thead>
+            <tr>
+              <th>N.º Pedido</th>
+              <th>Fecha</th>
+              <th>Entrega</th>
+              <th>Total</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr *ngFor="let pedido of historialPedidos">
+
+              <td>
+                <strong>#{{ pedido.idPedido }}</strong>
+              </td>
+
+              <td>
+                {{ formatoFecha(pedido.fechaPedido) }}
+              </td>
+
+              <td>
+                <span
+                  class="tipo-entrega"
+                  [class.delivery]="pedido.tipoEntrega === 'DELIVERY'"
+                  [class.recojo]="pedido.tipoEntrega === 'RECOJO'">
+                  {{ pedido.tipoEntrega }}
+                </span>
+              </td>
+
+              <td>
+                <strong class="precio">
+                  S/ {{ pedido.total | number:'1.2-2' }}
+                </strong>
+              </td>
+
+              <td>
+                <span
+                  class="estado-badge"
+                  [ngClass]="'estado-' + pedido.estado.toLowerCase()">
+                  {{ pedido.estado }}
+                </span>
+              </td>
+
+              <td>
+                <button
+                  type="button"
+                  class="btn-ver-detalles"
+                  (click)="verDetallePedido(pedido)">
+                  👁 Ver pedido
+                </button>
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+        <!-- CLIENTE SIN PEDIDOS -->
+        <div
+          class="sin-resultados"
+          *ngIf="historialPedidos.length === 0">
+
+          <div class="sin-resultados-icon">🛍️</div>
+
+          <h3>Sin pedidos registrados</h3>
+
+          <p>
+            Este cliente todavía no tiene pedidos registrados.
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- PIE DEL MODAL -->
+    <div class="modal-footer">
+
+      <button
+        type="button"
+        class="btn-cerrar-modal"
+        (click)="cerrarDetalles()">
+        Cerrar
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- ===================================== -->
+<!-- MODAL: EDITAR CLIENTE -->
+<!-- ===================================== -->
+
+<div
+  class="modal-overlay modal-overlay-edicion"
+  *ngIf="mostrarModalEdicion"
+  (click)="cerrarEdicion()">
+
+  <div
+    class="modal-edicion"
+    (click)="$event.stopPropagation()">
+
+    <!-- ENCABEZADO -->
+    <div class="modal-header">
+
+      <div>
+        <span class="modal-subtitulo">GESTIÓN DE CLIENTES</span>
+
+        <h2>Editar cliente</h2>
+
+        <p *ngIf="clienteEditando">
+          Código de cliente: #{{ clienteEditando.idCliente }}
+        </p>
+      </div>
+
+      <button
+        class="btn-cerrar"
+        type="button"
+        [disabled]="guardandoCliente"
+        (click)="cerrarEdicion()">
+        ✕
+      </button>
+
+    </div>
+
+    <!-- FORMULARIO -->
+    <form
+      class="formulario-edicion"
+      #formCliente="ngForm"
+      (ngSubmit)="guardarCambiosCliente()">
+
+      <!-- NOMBRE -->
+      <div class="campo-formulario">
+
+        <label for="nombreCliente">
+          Nombre completo *
+        </label>
+
+        <input
+          id="nombreCliente"
+          type="text"
+          name="nombre"
+          [(ngModel)]="formularioEdicion.nombre"
+          #nombre="ngModel"
+          placeholder="Ingrese el nombre completo"
+          minlength="3"
+          maxlength="120"
+          required
+          [disabled]="guardandoCliente">
+
+        <small
+          class="mensaje-validacion"
+          *ngIf="nombre.invalid && nombre.touched">
+          El nombre es obligatorio y debe tener al menos 3 caracteres.
+        </small>
+
+      </div>
+
+      <!-- TELÉFONO -->
+      <div class="campo-formulario">
+
+        <label for="telefonoCliente">
+          Teléfono *
+        </label>
+
+        <input
+          id="telefonoCliente"
+          type="tel"
+          name="telefono"
+          [(ngModel)]="formularioEdicion.telefono"
+          #telefono="ngModel"
+          placeholder="Ejemplo: 987654321"
+          maxlength="9"
+          minlength="9"
+          pattern="9[0-9]{8}"
+          required
+          [disabled]="guardandoCliente">
+
+        <small
+          class="mensaje-validacion"
+          *ngIf="telefono.invalid && telefono.touched">
+          Ingresa un teléfono de 9 dígitos que comience con 9.
+        </small>
+
+      </div>
+
+      <!-- CORREO -->
+      <div class="campo-formulario">
+
+        <label for="correoCliente">
+          Correo electrónico
+        </label>
+
+        <input
+          id="correoCliente"
+          type="email"
+          name="correo"
+          [(ngModel)]="formularioEdicion.correo"
+          #correo="ngModel"
+          placeholder="ejemplo@correo.com"
+          maxlength="150"
+          email
+          [disabled]="guardandoCliente">
+
+        <small
+          class="mensaje-validacion"
+          *ngIf="correo.invalid && correo.touched">
+          Ingresa un correo electrónico válido.
+        </small>
+
+        <small class="ayuda-formulario">
+          Este campo es opcional.
+        </small>
+
+      </div>
+
+      <!-- ERROR -->
+      <div class="alert-error" *ngIf="errorEdicion">
+        {{ errorEdicion }}
+      </div>
+
+      <!-- BOTONES -->
+      <div class="acciones-edicion">
+
+        <button
+          type="button"
+          class="btn-cancelar-edicion"
+          [disabled]="guardandoCliente"
+          (click)="cerrarEdicion()">
+          Cancelar
+        </button>
+
+        <button
+          type="submit"
+          class="btn-guardar-cliente"
+          [disabled]="formCliente.invalid || guardandoCliente">
+
+          <span *ngIf="!guardandoCliente">
+            ✓ Guardar cambios
+          </span>
+
+          <span *ngIf="guardandoCliente">
+            Guardando...
+          </span>
+
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>
+
+
+<!-- ===================================== -->
+<!-- MODAL: DETALLE DEL PEDIDO -->
+<!-- ===================================== -->
+
+<div
+  class="modal-overlay modal-overlay-pedido"
+  *ngIf="mostrarDetallePedido"
+  (click)="cerrarDetallePedido()">
+
+  <div
+    class="modal-clientes modal-pedido"
+    (click)="$event.stopPropagation()">
+
+    <!-- ENCABEZADO -->
+    <div class="modal-header">
+
+      <div>
+        <span class="modal-subtitulo">INFORMACIÓN DEL PEDIDO</span>
+
+        <h2>
+          Pedido #{{ pedidoSeleccionado?.idPedido }}
+        </h2>
+      </div>
+
+      <button
+        class="btn-cerrar"
+        type="button"
+        (click)="cerrarDetallePedido()">
+        ✕
+      </button>
+
+    </div>
+
+    <!-- INFORMACIÓN GENERAL -->
+    <div
+      class="seccion-cliente"
+      *ngIf="pedidoSeleccionado">
+
+      <h3>📋 Datos generales</h3>
+
+      <div class="modal-info">
+
+        <div class="info-item">
+          <span>Fecha del pedido</span>
+          <strong>
+            {{ formatoFecha(pedidoSeleccionado.fechaPedido) }}
+          </strong>
+        </div>
+
+        <div class="info-item">
+          <span>Tipo de entrega</span>
+          <strong>{{ pedidoSeleccionado.tipoEntrega }}</strong>
+        </div>
+
+        <div class="info-item">
+          <span>Estado</span>
+          <strong>{{ pedidoSeleccionado.estado }}</strong>
+        </div>
+
+        <div
+          class="info-item"
+          *ngIf="pedidoSeleccionado.direccionEntrega">
+
+          <span>Dirección de entrega</span>
+          <strong>{{ pedidoSeleccionado.direccionEntrega }}</strong>
+        </div>
+
+        <div class="info-item info-direccion">
+          <span>Observación</span>
+          <strong>
+            {{ pedidoSeleccionado.observacion || 'Sin observaciones' }}
+          </strong>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- CARGANDO DETALLES -->
+    <div
+      class="estado-cargando"
+      *ngIf="cargandoDetallesPedido">
+
+      <div class="spinner"></div>
+      <p>Cargando productos del pedido...</p>
+
+    </div>
+
+    <!-- ERROR DETALLES -->
+    <div
+      class="alert-error"
+      *ngIf="errorDetallesPedido">
+
+      {{ errorDetallesPedido }}
+
+    </div>
+
+    <!-- PRODUCTOS DEL PEDIDO -->
+    <div
+      class="seccion-historial"
+      *ngIf="!cargandoDetallesPedido && !errorDetallesPedido">
+
+      <h3>🛒 Productos solicitados</h3>
+
+      <div class="tabla-scroll">
+
+        <table *ngIf="detallesPedido.length > 0">
+
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Cantidad</th>
+              <th>Precio unitario</th>
+              <th>Subtotal</th>
+              <th>Observación</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr *ngFor="let detalle of detallesPedido">
+
+              <td>
+                <strong>{{ detalle.nombreProducto }}</strong>
+              </td>
+
+              <td>
+                {{ detalle.cantidad }}
+              </td>
+
+              <td>
+                S/ {{ detalle.precioUnitario | number:'1.2-2' }}
+              </td>
+
+              <td>
+                <strong>
+                  S/ {{ detalle.subtotal | number:'1.2-2' }}
+                </strong>
+              </td>
+
+              <td>
+                {{ detalle.observacion || 'Sin observación' }}
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+        <!-- SIN PRODUCTOS -->
+        <div
+          class="sin-resultados"
+          *ngIf="detallesPedido.length === 0">
+
+          <div class="sin-resultados-icon">🛍️</div>
+
+          <h3>No hay productos registrados</h3>
+
+          <p>Este pedido no contiene detalles de productos.</p>
+
+        </div>
+
+      </div>
+
+      <!-- RESUMEN ECONÓMICO -->
+      <div
+        class="resumen-historial"
+        *ngIf="pedidoSeleccionado">
+
+        <div class="historial-card">
+          <span>Subtotal de productos</span>
+          <strong>
+            S/ {{ subtotalDetallesPedido | number:'1.2-2' }}
+          </strong>
+        </div>
+
+        <div class="historial-card">
+          <span>Costo de delivery</span>
+          <strong>
+            S/ {{ pedidoSeleccionado.costoDelivery | number:'1.2-2' }}
+          </strong>
+        </div>
+
+        <div class="historial-card">
+          <span>Total del pedido</span>
+          <strong>
+            S/ {{ pedidoSeleccionado.total | number:'1.2-2' }}
+          </strong>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- PIE DEL MODAL -->
+    <div class="modal-footer">
+
+      <button
+        type="button"
+        class="btn-cerrar-modal"
+        (click)="cerrarDetallePedido()">
+        Cerrar
+      </button>
+
+    </div>
+
+  </div>
+
+</div>

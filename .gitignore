@@ -1,0 +1,28 @@
+# Angular
+chatbot-web/node_modules/
+chatbot-web/dist/
+chatbot-web/.angular/
+
+# Spring Boot
+chatbot-api/target/
+chatbot-api/build/
+chatbot-api/.gradle/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Windows
+Thumbs.db
+.DS_Store
+
+# Credenciales
+.env
+.env.*
+!.env.example
+application-local.properties
+application-secret.properties
+
+# Logs
+*.log

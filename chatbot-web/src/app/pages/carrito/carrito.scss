@@ -1,0 +1,679 @@
+
+/* =====================================================
+   SABOR MARINO - CARRITO DE COMPRAS
+   Diseño moderno, responsive y adaptable
+===================================================== */
+
+/* CONTENEDOR PRINCIPAL */
+
+.carrito-page {
+  min-height: 100vh;
+  padding: 55px 8%;
+  background: #f4f6f9;
+  color: #172b45;
+  box-sizing: border-box;
+}
+
+/* =====================================================
+   ENCABEZADO
+===================================================== */
+
+.carrito-header {
+  text-align: center;
+  margin-bottom: 45px;
+
+  span {
+    color: #c99b32;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 4px;
+  }
+
+  h1 {
+    margin: 15px 0;
+    color: #172b45;
+    font-size: 42px;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+    color: #718096;
+    font-size: 17px;
+  }
+}
+
+/* =====================================================
+   CONTENIDO DEL CARRITO
+===================================================== */
+
+.carrito-contenido {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  gap: 30px;
+  align-items: start;
+}
+
+/* =====================================================
+   LISTA DE PRODUCTOS
+===================================================== */
+
+.lista-productos {
+  min-width: 0;
+  padding: 25px;
+  border-radius: 15px;
+  background: #ffffff;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.06);
+}
+
+.lista-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #edf0f4;
+
+  h2 {
+    margin: 0;
+    color: #172b45;
+    font-size: 20px;
+  }
+
+  span {
+    color: #718096;
+    font-size: 13px;
+    font-weight: 600;
+  }
+}
+
+/* =====================================================
+   PRODUCTO DEL CARRITO
+===================================================== */
+
+.carrito-producto {
+  display: grid;
+  grid-template-columns: 105px minmax(0, 1fr) auto auto 30px;
+  align-items: center;
+  gap: 16px;
+  padding: 22px 0;
+  border-bottom: 1px solid #edf0f4;
+}
+
+/* IMAGEN */
+
+.producto-imagen {
+  width: 105px;
+  height: 100px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #edf0f4;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+/* DATOS DEL PRODUCTO */
+
+.producto-datos {
+  min-width: 0;
+
+  .categoria {
+    color: #c99b32;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  h3 {
+    margin: 7px 0;
+    color: #172b45;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0 0 9px;
+    color: #718096;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .precio-unitario {
+    display: block;
+    color: #172b45;
+    font-size: 15px;
+  }
+}
+
+/* ESTADO */
+
+.estado-producto {
+  display: inline-block;
+  margin-top: 8px;
+  color: #16803c;
+  font-size: 11px;
+  font-weight: 700;
+
+  &.no-disponible {
+    color: #dc3545;
+  }
+}
+
+/* =====================================================
+   CONTROL DE CANTIDAD
+===================================================== */
+
+.cantidad-control {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid #dce2ea;
+    border-radius: 7px;
+    color: #172b45;
+    background: #ffffff;
+    font-size: 20px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover:not(:disabled) {
+      color: #ffffff;
+      background: #172b45;
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  }
+
+  span {
+    min-width: 18px;
+    color: #172b45;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+  }
+}
+
+/* =====================================================
+   SUBTOTAL
+===================================================== */
+
+.subtotal {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  white-space: nowrap;
+
+  span {
+    color: #718096;
+    font-size: 11px;
+  }
+
+  strong {
+    color: #172b45;
+    font-size: 15px;
+  }
+}
+
+/* =====================================================
+   BOTÓN ELIMINAR
+===================================================== */
+
+.btn-eliminar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 7px;
+  color: #dc3545;
+  background: transparent;
+  font-size: 19px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    color: #ffffff;
+    background: #dc3545;
+  }
+}
+
+/* =====================================================
+   ACCIONES DEL CARRITO
+===================================================== */
+
+.acciones-carrito {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  padding-top: 22px;
+}
+
+.seguir-comprando {
+  color: #172b45;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    color: #c99b32;
+  }
+}
+
+.btn-vaciar {
+  padding: 9px 15px;
+  border: 1px solid #dc3545;
+  border-radius: 7px;
+  color: #dc3545;
+  background: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    color: #ffffff;
+    background: #dc3545;
+  }
+}
+
+/* =====================================================
+   RESUMEN DE COMPRA
+===================================================== */
+
+.resumen-compra {
+  position: sticky;
+  top: 25px;
+  min-width: 0;
+  padding: 28px;
+  border-radius: 15px;
+  background: #ffffff;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.06);
+}
+
+.resumen-header {
+  padding-bottom: 20px;
+  border-bottom: 1px solid #edf0f4;
+
+  span {
+    color: #c99b32;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+  }
+
+  h2 {
+    margin: 8px 0 0;
+    color: #172b45;
+    font-size: 22px;
+  }
+}
+
+/* LÍNEAS DEL RESUMEN */
+
+.resumen-linea {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 17px 0;
+  border-bottom: 1px solid #edf0f4;
+
+  span {
+    color: #718096;
+    font-size: 14px;
+  }
+
+  strong {
+    color: #172b45;
+    font-size: 15px;
+  }
+}
+
+/* DELIVERY */
+
+.nota-delivery {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 0;
+  border-bottom: 1px solid #edf0f4;
+
+  span {
+    color: #718096;
+    font-size: 14px;
+  }
+
+  strong {
+    color: #c99b32;
+    font-size: 12px;
+  }
+}
+
+/* TOTAL */
+
+.resumen-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 15px 0;
+  border-bottom: none;
+
+  span {
+    color: #172b45;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  strong {
+    color: #c99b32;
+    font-size: 23px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+}
+
+/* =====================================================
+   BOTÓN CONTINUAR
+===================================================== */
+
+.btn-continuar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 18px;
+  padding: 15px 18px;
+  border: none;
+  border-radius: 8px;
+  color: #ffffff;
+  background: #172b45;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  span {
+    font-size: 20px;
+  }
+
+  &:hover {
+    background: #263f60;
+    transform: translateY(-2px);
+  }
+}
+
+/* ENLACE AGREGAR PRODUCTOS */
+
+.seguir-comprando-resumen {
+  display: block;
+  margin-top: 18px;
+  color: #172b45;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+
+  &:hover {
+    color: #c99b32;
+  }
+}
+
+/* MENSAJE DE SEGURIDAD */
+
+.seguridad-pedido {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #edf0f4;
+  color: #718096;
+  font-size: 11px;
+  text-align: center;
+
+  span {
+    color: #16803c;
+    font-size: 16px;
+    font-weight: 700;
+  }
+}
+
+/* =====================================================
+   CARRITO VACÍO
+===================================================== */
+
+.carrito-vacio {
+  padding: 65px 20px;
+  border-radius: 15px;
+  background: #ffffff;
+  text-align: center;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.06);
+
+  .icono-carrito {
+    margin-bottom: 15px;
+    font-size: 60px;
+  }
+
+  h2 {
+    color: #172b45;
+    font-size: 26px;
+  }
+
+  p {
+    margin: 15px 0 25px;
+    color: #718096;
+  }
+}
+
+.btn-menu {
+  display: inline-block;
+  max-width: 260px;
+  padding: 14px 25px;
+  border-radius: 8px;
+  color: #ffffff;
+  background: #172b45;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease;
+
+  &:hover {
+    background: #263f60;
+  }
+}
+
+/* =====================================================
+   RESPONSIVE - TABLETS
+===================================================== */
+
+@media (max-width: 1100px) {
+  .carrito-page {
+    padding: 45px 5%;
+  }
+
+  .carrito-contenido {
+    grid-template-columns: 1fr;
+  }
+
+  .resumen-compra {
+    position: static;
+  }
+}
+
+/* =====================================================
+   RESPONSIVE - CELULARES
+===================================================== */
+
+@media (max-width: 650px) {
+  .carrito-page {
+    padding: 30px 15px;
+  }
+
+  .carrito-header {
+    margin-bottom: 30px;
+
+    span {
+      font-size: 11px;
+      letter-spacing: 3px;
+    }
+
+    h1 {
+      font-size: 32px;
+    }
+
+    p {
+      font-size: 14px;
+    }
+  }
+
+  .lista-productos {
+    padding: 16px;
+  }
+
+  .lista-header {
+    h2 {
+      font-size: 17px;
+    }
+
+    span {
+      font-size: 11px;
+    }
+  }
+
+  .carrito-producto {
+    grid-template-columns: 85px minmax(0, 1fr) 30px;
+    gap: 10px;
+    padding: 17px 0;
+  }
+
+  .producto-imagen {
+    width: 85px;
+    height: 85px;
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .producto-datos {
+    grid-column: 2;
+    grid-row: 1;
+
+    h3 {
+      font-size: 15px;
+    }
+
+    p {
+      font-size: 12px;
+    }
+
+    .precio-unitario {
+      font-size: 13px;
+    }
+  }
+
+  .cantidad-control {
+    grid-column: 1 / 3;
+    grid-row: 2;
+    justify-content: flex-start;
+    padding-top: 5px;
+  }
+
+  .subtotal {
+    grid-column: 2;
+    grid-row: 3;
+    padding-top: 5px;
+  }
+
+  .btn-eliminar {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .acciones-carrito {
+    align-items: flex-start;
+  }
+
+  .resumen-compra {
+    padding: 22px;
+  }
+
+  .resumen-header h2 {
+    font-size: 20px;
+  }
+
+  .resumen-total strong {
+    font-size: 21px;
+  }
+
+  .carrito-vacio {
+    padding: 45px 15px;
+
+    h2 {
+      font-size: 22px;
+    }
+
+    p {
+      font-size: 14px;
+    }
+  }
+}
+
+/* =====================================================
+   RESPONSIVE - PANTALLAS MUY PEQUEÑAS
+===================================================== */
+
+@media (max-width: 360px) {
+  .carrito-page {
+    padding: 25px 10px;
+  }
+
+  .lista-productos {
+    padding: 12px;
+  }
+
+  .carrito-producto {
+    grid-template-columns: 72px minmax(0, 1fr) 25px;
+    gap: 8px;
+  }
+
+  .producto-imagen {
+    width: 72px;
+    height: 75px;
+  }
+
+  .producto-datos h3 {
+    font-size: 14px;
+  }
+
+  .cantidad-control {
+    gap: 8px;
+  }
+
+  .resumen-compra {
+    padding: 17px;
+  }
+
+  .btn-continuar {
+    font-size: 12px;
+  }
+}

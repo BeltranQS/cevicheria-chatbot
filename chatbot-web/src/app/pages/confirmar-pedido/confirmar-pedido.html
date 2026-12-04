@@ -1,0 +1,378 @@
+
+<section class="confirmar-page">
+
+  <!-- ===================================== -->
+  <!-- ENCABEZADO -->
+  <!-- ===================================== -->
+
+  <header class="confirmar-header">
+    <span>ÚLTIMO PASO</span>
+    <h1>Confirma tu pedido</h1>
+    <p>Revisa tus datos y selecciona cómo deseas recibir tu pedido.</p>
+  </header>
+
+  <!-- ===================================== -->
+  <!-- CARGANDO PERFIL -->
+  <!-- ===================================== -->
+
+  <div *ngIf="cargandoPerfil" class="mensaje-cargando">
+    <p>Cargando tus datos personales...</p>
+  </div>
+
+  <!-- ===================================== -->
+  <!-- ERROR AL CARGAR PERFIL -->
+  <!-- ===================================== -->
+
+  <div *ngIf="mensajeErrorPerfil" class="mensaje-error">
+    <p>{{ mensajeErrorPerfil }}</p>
+
+    <button
+      type="button"
+      (click)="cargarPerfilCliente()">
+      Volver a intentar
+    </button>
+  </div>
+
+  <!-- ===================================== -->
+  <!-- CONTENIDO PRINCIPAL -->
+  <!-- ===================================== -->
+
+  <div
+    class="confirmar-contenido"
+    *ngIf="perfilCargado && productos.length > 0">
+
+    <!-- =================================== -->
+    <!-- FORMULARIO DEL PEDIDO -->
+    <!-- =================================== -->
+
+    <form
+      class="formulario-pedido"
+      #pedidoForm="ngForm"
+      (ngSubmit)="confirmarPedido()">
+
+      <!-- DATOS DEL CLIENTE -->
+
+      <h2>Datos del cliente</h2>
+
+      <p class="descripcion-formulario">
+        Estos datos corresponden a tu cuenta registrada.
+      </p>
+
+      <div class="form-grid">
+
+        <!-- Nombre -->
+
+        <div class="campo">
+          <label for="nombre">Nombre completo</label>
+
+          <input
+            id="nombre"
+            type="text"
+            name="nombre"
+            [(ngModel)]="cliente.nombre"
+            readonly>
+        </div>
+
+        <!-- Teléfono -->
+
+        <div class="campo">
+          <label for="telefono">Celular</label>
+
+          <input
+            id="telefono"
+            type="tel"
+            name="telefono"
+            [(ngModel)]="cliente.telefono"
+            readonly>
+        </div>
+
+        <!-- Correo -->
+
+        <div class="campo">
+          <label for="correo">Correo electrónico</label>
+
+          <input
+            id="correo"
+            type="email"
+            name="correo"
+            [(ngModel)]="cliente.correo"
+            readonly>
+        </div>
+
+      </div>
+
+      <hr>
+
+      <!-- ================================= -->
+      <!-- TIPO DE ENTREGA -->
+      <!-- ================================= -->
+
+      <h2>Tipo de entrega</h2>
+
+      <p class="descripcion-formulario">
+        Selecciona cómo deseas recibir tu pedido.
+      </p>
+
+      <div class="opciones-entrega">
+
+        <!-- RECOJO -->
+
+        <label
+          class="opcion"
+          [class.seleccionado]="cliente.tipoEntrega === 'RECOJO'">
+
+          <input
+            type="radio"
+            name="tipoEntrega"
+            value="RECOJO"
+            [(ngModel)]="cliente.tipoEntrega"
+            required>
+
+          <span>
+            <strong>Recojo en local</strong>
+            <small>Recoge tu pedido directamente en la cevichería.</small>
+          </span>
+
+        </label>
+
+        <!-- DELIVERY -->
+
+        <label
+          class="opcion"
+          [class.seleccionado]="cliente.tipoEntrega === 'DELIVERY'">
+
+          <input
+            type="radio"
+            name="tipoEntrega"
+            value="DELIVERY"
+            [(ngModel)]="cliente.tipoEntrega"
+            required>
+
+          <span>
+            <strong>Delivery</strong>
+            <small>Recibe tu pedido en la dirección indicada.</small>
+          </span>
+
+        </label>
+
+      </div>
+
+      <!-- ================================= -->
+      <!-- DATOS DE DELIVERY -->
+      <!-- ================================= -->
+
+      <div
+        class="datos-delivery"
+        *ngIf="cliente.tipoEntrega === 'DELIVERY'">
+
+        <hr>
+
+        <h2>Dirección de entrega</h2>
+
+        <div class="campo">
+
+          <label for="direccion">
+            Dirección *
+          </label>
+
+          <input
+            id="direccion"
+            type="text"
+            name="direccion"
+            [(ngModel)]="cliente.direccion"
+            placeholder="Ingresa tu dirección"
+            [required]="cliente.tipoEntrega === 'DELIVERY'"
+            maxlength="200">
+
+        </div>
+
+        <div class="campo">
+
+          <label for="referencia">
+            Referencia
+          </label>
+
+          <input
+            id="referencia"
+            type="text"
+            name="referencia"
+            [(ngModel)]="cliente.referencia"
+            placeholder="Ej. Frente al parque, casa de dos pisos"
+            maxlength="200">
+
+        </div>
+
+      </div>
+
+      <!-- ================================= -->
+      <!-- OBSERVACIONES -->
+      <!-- ================================= -->
+
+      <hr>
+
+      <h2>Observaciones del pedido</h2>
+
+      <div class="campo">
+
+        <label for="observaciones">
+          Indicaciones adicionales
+        </label>
+
+        <textarea
+          id="observaciones"
+          name="observaciones"
+          [(ngModel)]="cliente.observaciones"
+          rows="4"
+          maxlength="500"
+          placeholder="Ej. Sin cebolla, enviar cubiertos, indicaciones adicionales...">
+        </textarea>
+
+      </div>
+
+      <!-- ================================= -->
+      <!-- BOTONES -->
+      <!-- ================================= -->
+
+      <div class="acciones-pedido">
+
+        <button
+          type="submit"
+          class="btn-confirmar"
+          [disabled]="
+            pedidoForm.invalid ||
+            enviando ||
+            cargandoPerfil ||
+            !perfilCargado
+          ">
+
+          {{
+            enviando
+              ? 'Registrando pedido...'
+              : 'Confirmar pedido'
+          }}
+
+        </button>
+
+        <a
+          routerLink="/carrito"
+          class="volver">
+          Volver al carrito
+        </a>
+
+      </div>
+
+    </form>
+
+    <!-- =================================== -->
+    <!-- RESUMEN DEL PEDIDO -->
+    <!-- =================================== -->
+
+    <aside class="resumen-pedido">
+
+      <h2>Resumen de tu pedido</h2>
+
+      <p class="descripcion-formulario">
+        Revisa los productos seleccionados.
+      </p>
+
+      <!-- PRODUCTOS -->
+
+      <div
+        class="producto-resumen"
+        *ngFor="let producto of productos">
+
+        <div class="producto-info">
+
+          <strong>
+            {{ producto.nombre }}
+          </strong>
+
+          <p>
+            Cantidad: {{ producto.cantidad }}
+          </p>
+
+          <small>
+            Precio unitario:
+            S/ {{ producto.precio | number:'1.2-2' }}
+          </small>
+
+        </div>
+
+        <strong class="precio-producto">
+          S/
+          {{
+            producto.precio * producto.cantidad
+              | number:'1.2-2'
+          }}
+        </strong>
+
+      </div>
+
+      <hr>
+
+      <!-- CANTIDAD -->
+
+      <div class="resumen-total">
+
+        <span>Total de productos</span>
+
+        <strong>
+          {{ cantidadTotal }}
+        </strong>
+
+      </div>
+
+      <!-- TIPO DE ENTREGA -->
+
+      <div class="resumen-total">
+
+        <span>Tipo de entrega</span>
+
+        <strong>
+          {{
+            cliente.tipoEntrega === 'RECOJO'
+              ? 'Recojo en local'
+              : 'Delivery'
+          }}
+        </strong>
+
+      </div>
+
+      <!-- DIRECCIÓN -->
+
+      <div
+        class="resumen-direccion"
+        *ngIf="cliente.tipoEntrega === 'DELIVERY'">
+
+        <span>Dirección:</span>
+
+        <p>
+          {{ cliente.direccion }}
+        </p>
+
+      </div>
+
+      <hr>
+
+      <!-- TOTAL -->
+
+      <div class="resumen-total total-final">
+
+        <span>Total de productos</span>
+
+        <strong>
+          S/ {{ total | number:'1.2-2' }}
+        </strong>
+
+      </div>
+
+      <p class="nota-delivery">
+        El costo de delivery será calculado y comunicado
+        por el personal de la cevichería.
+      </p>
+
+    </aside>
+
+  </div>
+
+</section>

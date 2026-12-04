@@ -1,0 +1,129 @@
+
+<div class="auth-container">
+  <div class="auth-card">
+
+    <div class="auth-header">
+      <h1>Crear cuenta</h1>
+      <p>Regístrate y disfruta de los mejores platos marinos de Saulito el Dulce</p>
+    </div>
+
+    <form (ngSubmit)="registrarCliente()" #registroForm="ngForm">
+
+      <div class="form-group">
+        <label for="nombre">Nombre completo</label>
+
+        <input
+          id="nombre"
+          type="text"
+          name="nombre"
+          [(ngModel)]="datos.nombre"
+          placeholder="Ingresa tu nombre completo"
+          autocomplete="name"
+          maxlength="120"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="telefono">Teléfono</label>
+
+        <input
+          id="telefono"
+          type="tel"
+          name="telefono"
+          [(ngModel)]="datos.telefono"
+          placeholder="987654321"
+          autocomplete="tel"
+          maxlength="9"
+          pattern="9[0-9]{8}"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="correo">Correo electrónico</label>
+
+        <input
+          id="correo"
+          type="email"
+          name="correo"
+          [(ngModel)]="datos.correo"
+          placeholder="ejemplo@correo.com"
+          autocomplete="email"
+          required
+          email
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Contraseña</label>
+
+        <input
+          id="password"
+          [type]="mostrarPassword ? 'text' : 'password'"
+          name="password"
+          [(ngModel)]="datos.password"
+          placeholder="Mínimo 8 caracteres"
+          autocomplete="new-password"
+          minlength="8"
+          maxlength="72"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="confirmarPassword">Confirmar contraseña</label>
+
+        <input
+          id="confirmarPassword"
+          [type]="mostrarPassword ? 'text' : 'password'"
+          name="confirmarPassword"
+          [(ngModel)]="confirmarPassword"
+          placeholder="Repite tu contraseña"
+          autocomplete="new-password"
+          required
+        />
+      </div>
+
+      <div class="form-group checkbox-password">
+        <input
+          id="mostrarPassword"
+          type="checkbox"
+          [checked]="mostrarPassword"
+          (change)="mostrarPassword = !mostrarPassword"
+        />
+
+        <label for="mostrarPassword">Mostrar contraseñas</label>
+      </div>
+
+      <div class="error-message" *ngIf="mensajeError">
+        {{ mensajeError }}
+      </div>
+
+      <div class="success-message" *ngIf="mensajeExito">
+        {{ mensajeExito }}
+      </div>
+
+      <button
+        type="submit"
+        class="btn-auth"
+        [disabled]="cargando || registroForm.invalid"
+      >
+        {{ cargando ? 'Registrando...' : 'Crear cuenta' }}
+      </button>
+
+    </form>
+
+    <div class="auth-footer">
+      <p>
+        ¿Ya tienes una cuenta?
+        <a routerLink="/login">Inicia sesión</a>
+      </p>
+
+      <a routerLink="/" class="back-link">
+        Volver al inicio
+      </a>
+    </div>
+
+  </div>
+</div>

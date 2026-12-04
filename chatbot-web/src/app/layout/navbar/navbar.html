@@ -1,0 +1,333 @@
+
+<nav class="navbar-principal">
+
+  <div class="navbar-contenedor">
+
+    <!-- ==================================
+         LOGOTIPO
+    =================================== -->
+
+    <a
+      class="navbar-brand"
+      routerLink="/"
+      (click)="cerrarMenu()">
+
+      <span>SAULITO</span> EL DULCE
+
+    </a>
+
+
+    <!-- ==================================
+         BOTÓN HAMBURGUESA
+    =================================== -->
+
+    <button
+      class="navbar-toggler"
+      type="button"
+      (click)="toggleMenu()"
+      [attr.aria-expanded]="menuAbierto"
+      aria-controls="menuPrincipal"
+      aria-label="Abrir o cerrar menú">
+
+      <span
+        class="hamburguesa"
+        [class.activo]="menuAbierto">
+
+        <span></span>
+        <span></span>
+        <span></span>
+
+      </span>
+
+    </button>
+
+
+    <!-- ==================================
+         MENÚ PRINCIPAL
+    =================================== -->
+
+    <div
+      class="navbar-menu"
+      id="menuPrincipal"
+      [class.menu-abierto]="menuAbierto">
+
+      <ul class="navbar-nav">
+
+        <!-- INICIO -->
+
+        <li class="nav-item">
+
+          <a
+            class="nav-link"
+            routerLink="/"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            (click)="cerrarMenu()">
+
+            Inicio
+
+          </a>
+
+        </li>
+
+
+        <!-- NUESTRA CARTA -->
+
+        <li class="nav-item">
+
+          <a
+            class="nav-link"
+            routerLink="/menu"
+            routerLinkActive="active"
+            (click)="cerrarMenu()">
+
+            Nuestra carta
+
+          </a>
+
+        </li>
+
+
+        <!-- CARRITO -->
+
+        <li class="nav-item">
+
+          <a
+            class="nav-link"
+            routerLink="/carrito"
+            routerLinkActive="active"
+            (click)="cerrarMenu()">
+
+            <i class="bi bi-cart3"></i>
+            Carrito
+
+          </a>
+
+        </li>
+
+<!-- GESTIÓN DE PRODUCTOS: SOLO ADMINISTRADOR -->
+<li
+  class="nav-item"
+  *ngIf="(usuario$ | async)?.rol === 'ADMINISTRADOR'"
+>
+  <a
+    class="nav-link"
+    routerLink="/productos"
+    routerLinkActive="active"
+    (click)="cerrarMenu()"
+  >
+    Productos
+  </a>
+</li>
+        <!-- ==================================
+             OPCIONES SEGÚN ROL
+        =================================== -->
+
+        <ng-container *ngIf="usuario$ | async as usuario">
+
+          <!-- CLIENTE -->
+
+          <ng-container *ngIf="usuario.rol === 'CLIENTE'">
+
+            <li class="nav-item">
+
+              <a
+                class="nav-link"
+                routerLink="/mis-pedidos"
+                routerLinkActive="active"
+                (click)="cerrarMenu()">
+
+                <i class="bi bi-receipt"></i>
+                Mis pedidos
+
+              </a>
+
+            </li>
+
+          </ng-container>
+
+
+          <!-- ADMINISTRADOR Y PERSONAL -->
+
+          <ng-container
+            *ngIf="
+              usuario.rol === 'ADMINISTRADOR' ||
+              usuario.rol === 'PERSONAL'
+            ">
+
+            <li class="nav-item">
+
+              <a
+                class="nav-link"
+                routerLink="/pedidos"
+                routerLinkActive="active"
+                (click)="cerrarMenu()">
+
+                <i class="bi bi-clipboard-check"></i>
+                Pedidos
+
+              </a>
+
+            </li>
+
+
+            <li class="nav-item">
+
+              <a
+                class="nav-link"
+                routerLink="/clientes"
+                routerLinkActive="active"
+                (click)="cerrarMenu()">
+
+                <i class="bi bi-people"></i>
+                Clientes
+
+              </a>
+
+            </li>
+
+          </ng-container>
+<!-- Gestión de usuarios: solo administrador -->
+<li class="nav-item"
+    *ngIf="usuario?.rol === 'ADMINISTRADOR'">
+
+  <a class="nav-link"
+     routerLink="/usuarios"
+     routerLinkActive="active"
+     (click)="cerrarMenu()">
+
+    <i class="bi bi-person-gear"></i>
+    Usuarios
+
+  </a>
+</li>
+
+          <!-- ==================================
+               PERFIL DEL USUARIO
+          =================================== -->
+
+          <li class="nav-item usuario-contenedor">
+
+            <button
+              class="usuario-boton"
+              type="button"
+              (click)="toggleUsuarioMenu()"
+              [attr.aria-expanded]="usuarioMenuAbierto"
+              aria-label="Abrir perfil de usuario">
+
+              <span class="usuario-avatar">
+
+                <i class="bi bi-person-fill"></i>
+
+              </span>
+
+              <span class="usuario-nombre">
+                {{ usuario.nombre }}
+              </span>
+
+              <i
+                class="bi bi-chevron-down flecha-usuario"
+                [class.flecha-abierta]="usuarioMenuAbierto">
+              </i>
+
+            </button>
+
+
+            <!-- PANEL DEL PERFIL -->
+
+            <div
+              class="usuario-dropdown"
+              [class.dropdown-abierto]="usuarioMenuAbierto">
+
+              <div class="usuario-cabecera">
+
+                <span class="usuario-avatar avatar-grande">
+
+                  <i class="bi bi-person-fill"></i>
+
+                </span>
+
+                <div class="usuario-datos">
+
+                  <strong>
+                    {{ usuario.nombre }}
+                  </strong>
+
+                  <small>
+                    {{ obtenerNombreRol(usuario.rol) }}
+                  </small>
+
+                </div>
+
+              </div>
+
+
+              <div class="usuario-separador"></div>
+
+
+              <!-- CERRAR SESIÓN -->
+
+              <button
+                type="button"
+                class="btn-cerrar-sesion"
+                (click)="cerrarSesion()">
+
+                <i class="bi bi-box-arrow-right"></i>
+
+                <span>
+                  Cerrar sesión
+                </span>
+
+              </button>
+
+            </div>
+
+          </li>
+
+        </ng-container>
+
+
+        <!-- ==================================
+             USUARIO NO AUTENTICADO
+        =================================== -->
+
+        <ng-container
+          *ngIf="(usuario$ | async) === null">
+
+          <li class="nav-item">
+
+            <a
+              class="nav-link"
+              routerLink="/login"
+              (click)="cerrarMenu()">
+
+              <i class="bi bi-person"></i>
+              Iniciar sesión
+
+            </a>
+
+          </li>
+
+
+          <li class="nav-item">
+
+            <a
+              class="btn-registro"
+              routerLink="/registro"
+              (click)="cerrarMenu()">
+
+              Registrarse
+
+            </a>
+
+          </li>
+
+        </ng-container>
+
+      </ul>
+
+    </div>
+
+  </div>
+
+</nav>

@@ -1,0 +1,204 @@
+
+<section class="carrito-page">
+
+  <!-- ENCABEZADO -->
+  <div class="carrito-header">
+    <span>REALIZA TU PEDIDO</span>
+    <h1>Mi carrito</h1>
+    <p>Revisa tus productos antes de continuar.</p>
+  </div>
+
+  <!-- CARRITO CON PRODUCTOS -->
+  <div class="carrito-contenido"
+       *ngIf="productos.length > 0">
+
+    <!-- LISTA DE PRODUCTOS -->
+    <div class="lista-productos">
+
+      <div class="lista-header">
+        <h2>Productos seleccionados</h2>
+        <span>{{ cantidadTotal }} unidades</span>
+      </div>
+
+      <div class="carrito-producto"
+           *ngFor="let producto of productos">
+
+        <!-- IMAGEN -->
+        <div class="producto-imagen">
+          <img
+            [src]="obtenerUrlImagen(producto.imagen)"
+            [alt]="producto.nombre"
+            (error)="imagenError($event)">
+        </div>
+
+        <!-- INFORMACIÓN -->
+        <div class="producto-datos">
+
+          <span class="categoria">
+            {{ producto.categoria }}
+          </span>
+
+          <h3>{{ producto.nombre }}</h3>
+
+          <p>{{ producto.descripcion }}</p>
+
+          <strong class="precio-unitario">
+            S/ {{ producto.precio | number:'1.2-2' }}
+          </strong>
+
+          <span
+            class="estado-producto"
+            [class.no-disponible]="!producto.disponible">
+
+            {{ producto.disponible ? 'Disponible' : 'No disponible' }}
+
+          </span>
+
+        </div>
+
+        <!-- CONTROL DE CANTIDAD -->
+        <div class="cantidad-control">
+
+          <button
+            type="button"
+            (click)="disminuirCantidad(producto)"
+            [disabled]="producto.cantidad <= 1"
+            aria-label="Disminuir cantidad">
+            −
+          </button>
+
+          <span>{{ producto.cantidad }}</span>
+
+          <button
+            type="button"
+            (click)="aumentarCantidad(producto)"
+            [disabled]="!producto.disponible"
+            aria-label="Aumentar cantidad">
+            +
+          </button>
+
+        </div>
+
+        <!-- SUBTOTAL -->
+        <div class="subtotal">
+
+          <span>Subtotal</span>
+
+          <strong>
+            S/ {{ subtotal(producto) | number:'1.2-2' }}
+          </strong>
+
+        </div>
+
+        <!-- ELIMINAR -->
+        <button
+          type="button"
+          class="btn-eliminar"
+          (click)="eliminarProducto(producto.id)"
+          title="Eliminar producto"
+          aria-label="Eliminar producto">
+
+          ✕
+
+        </button>
+
+      </div>
+
+      <!-- ACCIONES -->
+      <div class="acciones-carrito">
+
+        <a routerLink="/menu" class="seguir-comprando">
+          ← Seguir comprando
+        </a>
+
+        <button
+          type="button"
+          class="btn-vaciar"
+          (click)="vaciarCarrito()">
+
+          Vaciar carrito
+
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- RESUMEN DE COMPRA -->
+    <aside class="resumen-compra">
+
+      <div class="resumen-header">
+        <span>RESUMEN</span>
+        <h2>Resumen del pedido</h2>
+      </div>
+
+      <div class="resumen-linea">
+        <span>Productos</span>
+        <strong>{{ cantidadTotal }}</strong>
+      </div>
+
+      <div class="resumen-linea">
+        <span>Subtotal</span>
+
+        <strong>
+          S/ {{ total | number:'1.2-2' }}
+        </strong>
+      </div>
+
+      <div class="nota-delivery">
+        <span>Delivery</span>
+        <strong>Se calculará al confirmar</strong>
+      </div>
+
+      <div class="resumen-total">
+        <span>Total parcial</span>
+
+        <strong>
+          S/ {{ total | number:'1.2-2' }}
+        </strong>
+      </div>
+
+      <button
+        type="button"
+        class="btn-continuar"
+        (click)="continuarPedido()">
+
+        Continuar con el pedido
+        <span>→</span>
+
+      </button>
+
+      <a routerLink="/menu" class="seguir-comprando-resumen">
+        Agregar más productos
+      </a>
+
+      <div class="seguridad-pedido">
+        <span>✓</span>
+        Revisa tu pedido antes de confirmarlo.
+      </div>
+
+    </aside>
+
+  </div>
+
+  <!-- CARRITO VACÍO -->
+  <div class="carrito-vacio"
+       *ngIf="productos.length === 0">
+
+    <div class="icono-carrito">
+      🛒
+    </div>
+
+    <h2>Tu carrito está vacío</h2>
+
+    <p>
+      Todavía no has agregado productos a tu pedido.
+    </p>
+
+    <a routerLink="/menu" class="btn-menu">
+      Explorar nuestra carta
+    </a>
+
+  </div>
+
+</section>

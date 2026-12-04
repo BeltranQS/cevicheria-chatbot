@@ -1,0 +1,102 @@
+
+<section class="confirmacion-page" *ngIf="pedido">
+
+  <div class="confirmacion-card">
+
+    <div class="icono-exito">✓</div>
+
+    <span class="etiqueta">SABOR MARINO</span>
+
+    <h1>¡Pedido confirmado!</h1>
+
+    <p class="mensaje">
+      Gracias por tu compra. Hemos registrado correctamente tu pedido.
+    </p>
+
+    <div class="numero-pedido">
+      <span>Número de pedido</span>
+      <strong>#{{ pedido.idPedido }}</strong>
+    </div>
+
+    <div class="datos-pedido">
+
+      <h2>Datos de tu pedido</h2>
+
+      <div class="fila">
+        <span>Cliente</span>
+        <strong>{{ pedido.nombre }}</strong>
+      </div>
+
+      <div class="fila">
+        <span>Celular</span>
+        <strong>{{ pedido.telefono }}</strong>
+      </div>
+
+      <div class="fila">
+        <span>Tipo de entrega</span>
+        <strong>
+          {{ pedido.tipoEntrega === 'RECOJO'
+              ? 'Recojo en local'
+              : 'Delivery' }}
+        </strong>
+      </div>
+
+      <div class="fila" *ngIf="pedido.direccionEntrega">
+        <span>Dirección</span>
+        <strong>{{ pedido.direccionEntrega }}</strong>
+      </div>
+
+    </div>
+
+    <div class="productos-pedido">
+
+      <h2>Productos solicitados</h2>
+
+      <div class="producto"
+           *ngFor="let producto of pedido.productos">
+
+        <div>
+          <strong>{{ producto.nombre }}</strong>
+          <p>Cantidad: {{ producto.cantidad }}</p>
+        </div>
+
+        <strong>
+          S/ {{ producto.precio * producto.cantidad | number:'1.2-2' }}
+        </strong>
+
+      </div>
+
+    </div>
+
+    <div class="fila">
+      <span>Subtotal</span>
+      <strong>
+        S/ {{ pedido.subtotal | number:'1.2-2' }}
+      </strong>
+    </div>
+
+    <div class="fila">
+      <span>Delivery</span>
+      <strong>
+        S/ {{ pedido.costoDelivery | number:'1.2-2' }}
+      </strong>
+    </div>
+
+    <div class="total-final">
+      <span>Total pagado por confirmar</span>
+      <strong>
+        S/ {{ pedido.total | number:'1.2-2' }}
+      </strong>
+    </div>
+
+    <p class="estado">
+      Estado: {{ pedido.estado }}
+    </p>
+
+    <a routerLink="/" class="btn-inicio">
+      Volver al inicio
+    </a>
+
+  </div>
+
+</section>

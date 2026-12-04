@@ -1,0 +1,100 @@
+
+<!-- BOTÓN FLOTANTE -->
+<button
+  class="chatbot-toggle"
+  *ngIf="!abierto"
+  (click)="abrirChat()"
+  aria-label="Abrir asistente virtual">
+
+  <span class="chat-icon">💬</span>
+  <span class="chat-notification"></span>
+
+</button>
+
+<!-- VENTANA DEL CHATBOT -->
+<div class="chatbot-window" *ngIf="abierto">
+
+  <!-- ENCABEZADO -->
+  <div class="chatbot-header">
+
+    <div class="header-info">
+
+      <div class="bot-avatar">🐟</div>
+
+      <div>
+        <h3>Saulito el Dulce</h3>
+        <span class="online-status">
+          <span class="status-dot"></span>
+          Asistente virtual
+        </span>
+      </div>
+
+    </div>
+
+    <button
+      class="close-button"
+      (click)="cerrarChat()"
+      aria-label="Cerrar chatbot">
+      ✕
+    </button>
+
+  </div>
+
+  <!-- MENSAJES -->
+  <div class="chatbot-messages">
+
+    <div
+      *ngFor="let item of mensajes"
+      class="message-row"
+      [class.user-row]="item.tipo === 'usuario'">
+
+      <div
+        class="message-bubble"
+        [class.user-message]="item.tipo === 'usuario'"
+        [class.bot-message]="item.tipo === 'asistente'">
+
+        {{ item.contenido }}
+
+      </div>
+
+    </div>
+
+    <!-- INDICADOR DE ESCRITURA -->
+    <div class="message-row" *ngIf="cargando">
+
+      <div class="message-bubble bot-message typing">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- CAMPO DE MENSAJE -->
+  <div class="chatbot-input">
+
+    <input
+      type="text"
+      [(ngModel)]="mensaje"
+      placeholder="Escribe tu mensaje..."
+      [disabled]="cargando"
+      (keydown.enter)="enviarMensaje()">
+
+    <button
+      (click)="enviarMensaje()"
+      [disabled]="!mensaje.trim() || cargando"
+      aria-label="Enviar mensaje">
+
+      ➤
+
+    </button>
+
+  </div>
+
+  <div class="chatbot-footer">
+    Atención virtual · Saulito el Dulce
+  </div>
+
+</div>

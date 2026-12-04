@@ -1,0 +1,708 @@
+
+<div class="productos-container">
+
+  <!-- ENCABEZADO -->
+  <div class="page-header">
+    <div>
+      <h1>Gestión de Productos</h1>
+      <p>Administra los productos del menú de Sabor Marino</p>
+    </div>
+
+    <button class="btn-primary" (click)="abrirRegistro()">
+      <span>＋</span> Nuevo producto
+    </button>
+  </div>
+
+  <!-- MENSAJES -->
+  <div class="alert alert-success" *ngIf="mensaje">
+    {{ mensaje }}
+  </div>
+
+  <div class="alert alert-error" *ngIf="error && !mostrarModal">
+    {{ error }}
+  </div>
+
+  <!-- TARJETAS RESUMEN -->
+  <div class="resumen-grid">
+
+    <div class="resumen-card">
+      <div class="resumen-icon total-icon">📦</div>
+      <div>
+        <span>Total de productos</span>
+        <h2>{{ totalProductos }}</h2>
+      </div>
+    </div>
+
+    <div class="resumen-card">
+      <div class="resumen-icon disponible-icon">✓</div>
+      <div>
+        <span>Disponibles</span>
+        <h2>{{ productosDisponibles }}</h2>
+      </div>
+    </div>
+
+    <div class="resumen-card">
+      <div class="resumen-icon inactivo-icon">⏸</div>
+      <div>
+        <span>No disponibles</span>
+        <h2>{{ productosNoDisponibles }}</h2>
+      </div>
+    </div>
+
+    <div class="resumen-card">
+      <div class="resumen-icon categoria-icon">☷</div>
+      <div>
+        <span>Categorías activas</span>
+        <h2>{{ categorias.length }}</h2>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FILTROS -->
+  <div class="filtros-container">
+
+    <div class="buscador">
+      <span>⌕</span>
+      <input
+        type="text"
+        [(ngModel)]="buscando"
+        (ngModelChange)="aplicarFiltros()"
+        placeholder="Buscar producto por nombre..."
+      >
+    </div>
+
+    <div class="filtro-categoria">
+      <select
+        [(ngModel)]="categoriaSeleccionada"
+        (ngModelChange)="aplicarFiltros()"
+      >
+        <option value="">Todas las categorías</option>
+
+        <option
+          *ngFor="let categoria of categorias"
+          [value]="categoria.idCategoria"
+        >
+          {{ categoria.nombre }}
+        </option>
+      </select>
+    </div>
+
+    <button
+      class="btn-limpiar"
+      (click)="buscando = ''; categoriaSeleccionada = ''; aplicarFiltros()"
+    >
+      Limpiar filtros
+    </button>
+
+  </div>
+
+  <!-- TABLA DE PRODUCTOS -->
+  <div class="tabla-container">
+
+    <div class="tabla-header">
+      <div>
+        <h3>Listado de productos</h3>
+        <p>{{ productosFiltrados.length }} productos encontrados</p>
+      </div>
+    </div>
+
+    <div class="loading" *ngIf="cargando">
+      Cargando productos...
+    </div>
+
+    <div
+      class="empty-state"
+      *ngIf="!cargando && productosFiltrados.length === 0"
+    >
+      <span>📦</span>
+      <h3>No se encontraron productos</h3>
+      <p>Registra un producto o modifica los filtros de búsqueda.</p>
+    </div>
+
+    <div
+      class="tabla-scroll"
+      *ngIf="!cargando && productosFiltrados.length > 0"
+    >
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>CÓDIGO</th>
+            <th>PRODUCTO</th>
+            <th>CATEGORÍA</th>
+            <th>PRECIO</th>
+            <th>DISPONIBILIDAD</th>
+            <th>ACCIONES</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let producto of productosFiltrados">
+
+            <td class="codigo">
+              #{{ producto.idProducto }}
+            </td>
+
+            <td>
+              <div class="producto-info">
+
+                <!-- IMAGEN PRINCIPAL -->
+                <div class="producto-imagen">
+
+                  <img
+                    *ngIf="imagenesPrincipales[producto.idProducto]"
+                    [src]="imagenesPrincipales[producto.idProducto]"
+                    [alt]="producto.nombre"
+                  >
+
+                  <span
+                    *ngIf="!imagenesPrincipales[producto.idProducto]"
+                  >
+                    🍽️
+                  </span>
+
+                </div>
+
+                <div>
+                  <strong>{{ producto.nombre }}</strong>
+                  <small>
+                    {{ producto.descripcion || 'Sin descripción' }}
+                  </small>
+                </div>
+
+              </div>
+            </td>
+
+            <td>
+              <span class="categoria-tag">
+                {{ producto.categoria?.nombre || 'Sin categoría' }}
+              </span>
+            </td>
+
+            <td class="precio">
+              S/ {{ formatoPrecio(producto.precio) }}
+            </td>
+
+            <td>
+              <span
+                class="estado"
+                [class.estado-activo]="producto.disponible"
+                [class.estado-inactivo]="!producto.disponible"
+              >
+                {{ producto.disponible ? 'Disponible' : 'No disponible' }}
+              </span>
+            </td>
+
+            <td>
+              <div class="acciones">
+
+                <button
+                  class="btn-editar"
+                  title="Editar producto y administrar fotografías"
+                  (click)="abrirEdicion(producto)"
+                >
+                  ✎
+                </button>
+
+                <button
+                  [class.btn-desactivar]="producto.disponible"
+                  [class.btn-activar]="!producto.disponible"
+                  [title]="producto.disponible ? 'Desactivar' : 'Activar'"
+                  (click)="cambiarDisponibilidad(producto)"
+                >
+                  {{ producto.disponible ? '⏸' : '✓' }}
+                </button>
+
+              </div>
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- ================================================== -->
+<!-- MODAL REGISTRO / EDICIÓN DE PRODUCTOS              -->
+<!-- ================================================== -->
+
+<div class="modal-overlay" *ngIf="mostrarModal">
+
+  <div class="modal">
+
+    <!-- ENCABEZADO DEL MODAL -->
+    <div class="modal-header">
+
+      <div>
+        <span>ADMINISTRACIÓN DEL CATÁLOGO</span>
+
+        <h2>
+          {{ editando ? 'Editar producto' : 'Nuevo producto' }}
+        </h2>
+      </div>
+
+      <button
+        type="button"
+        class="btn-cerrar"
+        (click)="cerrarModal()"
+        [disabled]="guardando || subiendoImagen || guardandoOrden"
+      >
+        ×
+      </button>
+
+    </div>
+
+    <form
+      (ngSubmit)="guardarProducto()"
+      #formProducto="ngForm"
+    >
+
+      <div class="modal-body">
+
+        <!-- ERROR GENERAL -->
+        <div class="alert alert-error" *ngIf="error">
+          {{ error }}
+        </div>
+
+        <!-- NOMBRE -->
+        <div class="form-group">
+
+          <label>Nombre del producto *</label>
+
+          <input
+            type="text"
+            name="nombre"
+            [(ngModel)]="formulario.nombre"
+            placeholder="Ej. Ceviche clásico"
+            required
+            minlength="3"
+            maxlength="150"
+          >
+
+        </div>
+
+        <!-- DESCRIPCIÓN -->
+        <div class="form-group">
+
+          <label>Descripción</label>
+
+          <textarea
+            name="descripcion"
+            [(ngModel)]="formulario.descripcion"
+            placeholder="Describe los ingredientes y características del producto..."
+            rows="3"
+          ></textarea>
+
+        </div>
+
+        <!-- PRECIO Y CATEGORÍA -->
+        <div class="form-grid">
+
+          <div class="form-group">
+
+            <label>Precio (S/) *</label>
+
+            <input
+              type="number"
+              name="precio"
+              [(ngModel)]="formulario.precio"
+              min="0.01"
+              step="0.01"
+              required
+            >
+
+          </div>
+
+          <div class="form-group">
+
+            <label>Categoría *</label>
+
+            <select
+              name="categoria"
+              [(ngModel)]="formulario.categoria.idCategoria"
+              required
+            >
+
+              <option [ngValue]="0">
+                Seleccionar categoría
+              </option>
+
+              <option
+                *ngFor="let categoria of categorias"
+                [ngValue]="categoria.idCategoria"
+              >
+                {{ categoria.nombre }}
+              </option>
+
+            </select>
+
+          </div>
+
+        </div>
+
+        <!-- DISPONIBILIDAD -->
+        <div class="disponibilidad-form">
+
+          <div>
+            <strong>Producto disponible</strong>
+
+            <small>
+              Permite mostrar este producto en el menú del chatbot.
+            </small>
+          </div>
+
+          <input
+            type="checkbox"
+            name="disponible"
+            [(ngModel)]="formulario.disponible"
+          >
+
+        </div>
+
+
+        <!-- ========================================== -->
+        <!-- GESTIÓN DE FOTOGRAFÍAS                     -->
+        <!-- ========================================== -->
+
+        <div
+          class="seccion-imagenes"
+          *ngIf="editando && productoSeleccionado"
+        >
+
+          <!-- TÍTULO -->
+          <div class="seccion-imagenes-header">
+
+            <div>
+              <h3>📸 Fotografías del producto</h3>
+
+              <p>
+                Administra las imágenes que aparecerán en el catálogo.
+              </p>
+            </div>
+
+          </div>
+
+
+          <!-- SELECCIONAR FOTOGRAFÍA -->
+          <div class="imagen-upload">
+
+            <label
+              for="archivoImagen"
+              class="upload-area"
+            >
+
+              <span class="upload-icon">📷</span>
+
+              <strong>Seleccionar fotografía</strong>
+
+              <small>
+                JPG, PNG o WEBP · Máximo 5 MB
+              </small>
+
+              <input
+                type="file"
+                id="archivoImagen"
+                accept="image/jpeg,image/png,image/webp"
+                (change)="seleccionarArchivo($event)"
+              >
+
+            </label>
+
+
+            <!-- VISTA PREVIA -->
+            <div
+              class="imagen-preview"
+              *ngIf="vistaPreviaImagen"
+            >
+
+              <img
+                [src]="vistaPreviaImagen"
+                [alt]="productoSeleccionado.nombre"
+              >
+
+              <button
+                type="button"
+                class="btn-quitar-preview"
+                (click)="quitarArchivoSeleccionado()"
+                title="Quitar imagen seleccionada"
+              >
+                ×
+              </button>
+
+            </div>
+
+          </div>
+
+
+          <!-- CONFIGURACIÓN DE FOTOGRAFÍA -->
+          <div class="imagen-configuracion">
+
+            <label class="checkbox-imagen">
+
+              <input
+                type="checkbox"
+                [(ngModel)]="nuevaImagenPrincipal"
+                name="nuevaImagenPrincipal"
+              >
+
+              Establecer como imagen principal
+
+            </label>
+
+
+            <div class="form-group">
+
+              <label>Orden de visualización</label>
+
+              <input
+                type="number"
+                min="1"
+                [(ngModel)]="ordenNuevaImagen"
+                name="ordenNuevaImagen"
+              >
+
+            </div>
+
+          </div>
+
+
+          <!-- BOTÓN SUBIR -->
+          <button
+            type="button"
+            class="btn-subir-imagen"
+            (click)="subirImagenProducto()"
+            [disabled]="!archivoSeleccionado || subiendoImagen || guardandoOrden"
+          >
+
+            {{
+              subiendoImagen
+                ? 'Subiendo fotografía...'
+                : '＋ Subir fotografía'
+            }}
+
+          </button>
+
+
+          <!-- MENSAJES DE IMAGEN -->
+          <div
+            class="alert alert-error"
+            *ngIf="errorImagen"
+          >
+            {{ errorImagen }}
+          </div>
+
+          <div
+            class="alert alert-success"
+            *ngIf="mensajeImagen"
+          >
+            {{ mensajeImagen }}
+          </div>
+
+
+          <!-- GALERÍA -->
+          <div class="galeria-producto">
+
+            <h4>Galería de fotografías</h4>
+
+            <p class="instruccion-arrastre">
+              ⠿ Arrastra las fotografías para cambiar su orden de visualización.
+            </p>
+
+            <p
+              class="galeria-cargando"
+              *ngIf="cargandoImagenes"
+            >
+              Cargando fotografías...
+            </p>
+
+            <!-- INDICADOR DE GUARDADO -->
+            <div
+              class="alert alert-success"
+              *ngIf="guardandoOrden"
+            >
+              Guardando nuevo orden de fotografías...
+            </div>
+
+
+            <!-- IMÁGENES REGISTRADAS -->
+            <div
+              class="galeria-grid"
+              *ngIf="
+                !cargandoImagenes &&
+                imagenesProducto.length > 0
+              "
+            >
+
+              <div
+                class="galeria-item"
+                *ngFor="let imagen of imagenesProducto"
+
+                [class.imagen-arrastrando]="imagenArrastradaId === imagen.idImagen"
+                [class.orden-bloqueado]="guardandoOrden"
+
+                [attr.draggable]="!guardandoOrden && !cargandoImagenes"
+
+                (dragstart)="arrastrarImagen($event, imagen)"
+                (dragover)="permitirSoltarImagen($event)"
+                (drop)="soltarImagen($event, imagen)"
+                (dragend)="finalizarArrastreImagen()"
+              >
+
+                <!-- INDICADOR PARA ARRASTRAR -->
+                <div class="arrastre-indicador">
+                  <span>⠿</span>
+                  <small>Arrastra para ordenar</small>
+                </div>
+
+                <!-- FOTOGRAFÍA -->
+                <img
+                  [src]="obtenerUrlImagen(imagen.rutaImagen)"
+                  [alt]="productoSeleccionado.nombre"
+                >
+
+                <!-- INDICADOR PRINCIPAL -->
+                <span
+                  *ngIf="imagen.imagenPrincipal"
+                  class="imagen-principal-tag"
+                >
+                  ★ Imagen principal
+                </span>
+
+                <!-- INDICADOR SECUNDARIO -->
+                <span
+                  *ngIf="!imagen.imagenPrincipal"
+                  class="imagen-secundaria-tag"
+                >
+                  Imagen secundaria
+                </span>
+
+                <!-- ESTABLECER COMO PRINCIPAL -->
+                <button
+                  *ngIf="!imagen.imagenPrincipal"
+                  type="button"
+                  class="btn-establecer-principal"
+                  (click)="establecerImagenPrincipal(imagen)"
+                  [disabled]="
+                    guardandoOrden ||
+                    subiendoImagen ||
+                    imagenCambiandoPrincipalId !== null
+                  "
+                >
+                  {{
+                    imagenCambiandoPrincipalId === imagen.idImagen
+                      ? 'Actualizando...'
+                      : '★ Establecer como principal'
+                  }}
+                </button>
+
+                <!-- ELIMINAR -->
+                <button
+                  type="button"
+                  class="btn-eliminar-imagen"
+                  (click)="eliminarImagenProducto(imagen)"
+                  [disabled]="guardandoOrden || subiendoImagen"
+                >
+                  Eliminar fotografía
+                </button>
+
+              </div>
+
+            </div>
+
+
+            <!-- GALERÍA VACÍA -->
+            <div
+              class="galeria-vacia"
+              *ngIf="
+                !cargandoImagenes &&
+                imagenesProducto.length === 0
+              "
+            >
+
+              <span>🖼️</span>
+
+              <p>
+                Todavía no hay fotografías registradas.
+              </p>
+
+              <small>
+                Selecciona una fotografía para comenzar.
+              </small>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- AVISO PARA PRODUCTO NUEVO -->
+        <div
+          class="aviso-imagenes"
+          *ngIf="!editando"
+        >
+
+          <span>📌</span>
+
+          <div>
+            <strong>Fotografías del producto</strong>
+
+            <p>
+              Primero registra el producto. Después podrás agregar
+              y administrar sus fotografías.
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- PIE DEL MODAL -->
+      <div class="modal-footer">
+
+        <button
+          type="button"
+          class="btn-cancelar"
+          (click)="cerrarModal()"
+          [disabled]="guardando || subiendoImagen || guardandoOrden"
+        >
+          Cancelar
+        </button>
+
+        <button
+          type="submit"
+          class="btn-primary"
+          [disabled]="
+            guardando ||
+            subiendoImagen ||
+            guardandoOrden ||
+            !formProducto.valid
+          "
+        >
+
+          {{
+            guardando
+              ? 'Guardando...'
+              : (editando ? 'Guardar cambios' : 'Registrar producto')
+          }}
+
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>

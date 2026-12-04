@@ -1,0 +1,960 @@
+
+/* =====================================================
+   SABOR MARINO - MENÚ PRINCIPAL
+   Diseño moderno, responsive y galería de fotografías
+===================================================== */
+
+/* =====================================================
+   CONTENEDOR PRINCIPAL
+===================================================== */
+
+.menu-page {
+  min-height: 100vh;
+  padding: 55px 8%;
+  background: #f5f7fa;
+  box-sizing: border-box;
+}
+
+/* =====================================================
+   ENCABEZADO
+===================================================== */
+
+.menu-header {
+  text-align: center;
+  margin-bottom: 35px;
+
+  span {
+    color: #c49737;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+  }
+
+  h1 {
+    margin: 10px 0 12px;
+    color: #172941;
+    font-size: 36px;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+    color: #64748b;
+    font-size: 17px;
+  }
+}
+
+/* =====================================================
+   FILTROS DE CATEGORÍAS
+===================================================== */
+
+.filtros {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 35px;
+
+  button {
+    padding: 11px 22px;
+    border: 1px solid #d9dee7;
+    border-radius: 25px;
+    color: #172941;
+    background: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+
+    &:hover {
+      color: #ffffff;
+      background: #172941;
+      border-color: #172941;
+    }
+
+    &.activo {
+      color: #172941;
+      background: #d4aa4f;
+      border-color: #d4aa4f;
+    }
+  }
+}
+
+/* =====================================================
+   MENSAJES DE CARGA Y ERROR
+===================================================== */
+
+.mensaje-carga,
+.mensaje-error {
+  padding: 30px;
+  margin-bottom: 25px;
+  border-radius: 12px;
+  text-align: center;
+  font-size: 16px;
+}
+
+.mensaje-carga {
+  color: #172941;
+  background: #ffffff;
+}
+
+.mensaje-error {
+  color: #b42318;
+  background: #fff1f0;
+  border: 1px solid #f5c2c0;
+
+  button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    color: #ffffff;
+    background: #172941;
+    cursor: pointer;
+  }
+}
+
+/* =====================================================
+   GRID DE PRODUCTOS
+===================================================== */
+
+.productos-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  align-items: stretch;
+}
+
+/* =====================================================
+   TARJETA DEL PRODUCTO
+===================================================== */
+
+.producto-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 8px 25px rgba(15, 35, 60, 0.09);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+
+  &:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 14px 30px rgba(15, 35, 60, 0.14);
+  }
+}
+
+/* =====================================================
+   IMAGEN PRINCIPAL DEL PRODUCTO
+===================================================== */
+
+.imagen-container {
+  position: relative;
+  width: 100%;
+  height: 230px;
+  min-height: 230px;
+  overflow: hidden;
+  background: #e9edf2;
+
+  .imagen-producto {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    cursor: pointer;
+    transition: transform 0.35s ease;
+  }
+
+  &:hover .imagen-producto {
+    transform: scale(1.04);
+  }
+}
+
+/* =====================================================
+   ESTADO DEL PRODUCTO
+===================================================== */
+
+.estado {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 2;
+  padding: 8px 15px;
+  border-radius: 25px;
+  color: #172941;
+  background: #d4aa4f;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.agotado {
+  color: #ffffff;
+  background: #dc3545;
+}
+
+/* =====================================================
+   CONTADOR DE FOTOGRAFÍAS
+===================================================== */
+
+.contador-imagenes {
+  position: absolute;
+  left: 16px;
+  bottom: 15px;
+  z-index: 2;
+  padding: 10px 14px;
+  border-radius: 25px;
+  color: #ffffff;
+  background: rgba(23, 41, 65, 0.95);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* =====================================================
+   BOTÓN VER GALERÍA
+===================================================== */
+
+.btn-ver-galeria {
+  position: absolute;
+  right: 16px;
+  bottom: 15px;
+  z-index: 2;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 25px;
+  color: #172941;
+  background: #d4aa4f;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: #edc76f;
+    transform: translateY(-2px);
+  }
+}
+
+/* =====================================================
+   MINIATURAS DE LA TARJETA
+===================================================== */
+
+.miniaturas-galeria {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 74px;
+  padding: 12px 18px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  box-sizing: border-box;
+  background: #fafbfd;
+  border-bottom: 1px solid #edf0f4;
+
+  &::-webkit-scrollbar {
+    height: 5px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: 5px;
+    background: #cbd5e1;
+  }
+}
+
+.miniatura {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 55px;
+  width: 55px;
+  min-width: 55px;
+  height: 55px;
+  padding: 3px;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: 9px;
+  background: #ffffff;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 6px;
+  }
+
+  &:hover {
+    border-color: #d4aa4f;
+    transform: translateY(-2px);
+  }
+
+  &.miniatura-activa {
+    border-color: #d4aa4f;
+    box-shadow: 0 0 0 2px rgba(212, 170, 79, 0.2);
+  }
+}
+
+/* =====================================================
+   INFORMACIÓN DEL PRODUCTO
+===================================================== */
+
+.producto-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  padding: 22px 24px;
+  box-sizing: border-box;
+
+  .categoria {
+    margin-bottom: 10px;
+    color: #c49737;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  h3 {
+    margin: 0 0 12px;
+    color: #172941;
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  p {
+    margin: 0;
+    color: #64748b;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+}
+
+/* =====================================================
+   PRECIO Y BOTÓN AGREGAR
+===================================================== */
+
+.producto-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 22px;
+
+  strong {
+    color: #172941;
+    font-size: 21px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  button {
+    flex-shrink: 0;
+    min-height: 50px;
+    padding: 13px 20px;
+    border: none;
+    border-radius: 8px;
+    color: #ffffff;
+    background: #172941;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover:not(:disabled) {
+      background: #263f60;
+      transform: translateY(-2px);
+    }
+
+    &:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+  }
+}
+
+/* =====================================================
+   SIN PRODUCTOS
+===================================================== */
+
+.sin-productos {
+  padding: 50px 20px;
+  border-radius: 15px;
+  color: #64748b;
+  background: #ffffff;
+  text-align: center;
+  font-size: 17px;
+}
+
+/* =====================================================
+   VISOR AMPLIADO DE FOTOGRAFÍAS
+===================================================== */
+
+.visor-galeria {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  height: 100%;
+  padding: 20px;
+
+  overflow-y: auto;
+  box-sizing: border-box;
+
+  background: rgba(5, 12, 23, 0.94);
+  backdrop-filter: blur(7px);
+
+  animation: aparecerVisor 0.25s ease;
+}
+
+/* =====================================================
+   CONTENEDOR PRINCIPAL DEL VISOR
+===================================================== */
+
+.visor-contenido {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  max-width: 1050px;
+  max-height: 95vh;
+
+  min-width: 0;
+  overflow: hidden;
+
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+
+  background: #101c2d;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
+}
+
+/* =====================================================
+   CABECERA DEL VISOR
+===================================================== */
+
+.visor-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+
+  flex-shrink: 0;
+
+  padding: 17px 24px;
+
+  color: #ffffff;
+  background: #172941;
+
+  span {
+    color: #e2e8f0;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  h2 {
+    margin: 5px 0 0;
+    color: #ffffff;
+    font-size: 32px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+}
+
+/* =====================================================
+   BOTÓN CERRAR
+===================================================== */
+
+.btn-cerrar-visor {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 44px;
+  height: 44px;
+
+  border: none;
+  border-radius: 50%;
+
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+
+  font-size: 28px;
+  cursor: pointer;
+
+  transition: all 0.2s ease;
+
+  &:hover {
+    color: #172941;
+    background: #d4aa4f;
+    transform: rotate(90deg);
+  }
+}
+
+/* =====================================================
+   CONTENEDOR DE LA IMAGEN CENTRAL
+===================================================== */
+
+.visor-imagen-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: min(65vh, 650px);
+  min-height: 300px;
+  padding: 15px 65px;
+  overflow: hidden;
+  box-sizing: border-box;
+  background: #080e18;
+
+  touch-action: pan-y;
+
+  > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 8px;
+    user-select: none;
+    -webkit-user-drag: none;
+    pointer-events: none;
+    animation: cambiarImagen 0.3s ease;
+  }
+}
+
+/* =====================================================
+   IMAGEN AMPLIADA
+===================================================== */
+
+.visor-imagen {
+  display: block;
+
+  width: auto;
+  height: auto;
+
+  max-width: 100%;
+  max-height: 100%;
+
+  object-fit: contain;
+
+  border-radius: 8px;
+
+  animation: cambiarImagen 0.3s ease;
+}
+
+/* =====================================================
+   FLECHAS DE NAVEGACIÓN
+===================================================== */
+
+.visor-flecha {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 48px;
+  height: 48px;
+
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.13);
+
+  font-size: 30px;
+  cursor: pointer;
+
+  transform: translateY(-50%);
+  transition: all 0.2s ease;
+
+  &:hover {
+    color: #172941;
+    background: #d4aa4f;
+    border-color: #d4aa4f;
+  }
+}
+
+.visor-anterior {
+  left: 18px;
+}
+
+.visor-siguiente {
+  right: 18px;
+}
+
+/* =====================================================
+   CONTADOR DE FOTOGRAFÍAS
+===================================================== */
+
+.visor-contador {
+  flex-shrink: 0;
+
+  padding: 12px;
+
+  color: #ffffff;
+  background: #101c2d;
+
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* =====================================================
+   MINIATURAS DEL VISOR
+   CORREGIDO: TAMAÑO FIJO Y SIN DESBORDAMIENTO
+===================================================== */
+
+.visor-miniaturas {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+
+  gap: 12px;
+
+  width: 100%;
+  min-height: 95px;
+  max-height: 110px;
+
+  padding: 12px 18px;
+
+  overflow-x: auto;
+  overflow-y: hidden;
+
+  box-sizing: border-box;
+
+  background: #172941;
+
+  /* Ocultar barras de desplazamiento */
+
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 0 0 75px;
+
+    width: 75px;
+    min-width: 75px;
+
+    height: 65px;
+    min-height: 65px;
+
+    padding: 3px;
+
+    overflow: hidden;
+
+    border: 2px solid transparent;
+    border-radius: 9px;
+
+    background: #ffffff;
+
+    cursor: pointer;
+    opacity: 0.6;
+
+    box-sizing: border-box;
+
+    transition: all 0.2s ease;
+
+    img {
+      display: block;
+
+      width: 100%;
+      height: 100%;
+
+      max-width: 100%;
+      max-height: 100%;
+
+      object-fit: cover;
+
+      border-radius: 5px;
+    }
+
+    &:hover {
+      opacity: 1;
+      transform: translateY(-3px);
+    }
+
+    &.miniatura-activa {
+      border-color: #d4aa4f;
+      opacity: 1;
+
+      box-shadow:
+        0 0 0 2px rgba(212, 170, 79, 0.2);
+    }
+  }
+}
+
+/* =====================================================
+   INFORMACIÓN DEL PRODUCTO EN EL VISOR
+===================================================== */
+
+.visor-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  gap: 8px;
+
+  padding: 13px 20px;
+
+  color: #ffffff;
+  background: #101c2d;
+
+  text-align: center;
+
+  h3 {
+    margin: 0;
+    color: #ffffff;
+    font-size: 25px;
+    font-weight: 600;
+  }
+
+  strong {
+    color: #ffffff;
+    font-size: 17px;
+    font-weight: 700;
+  }
+}
+
+/* =====================================================
+   ANIMACIONES
+===================================================== */
+
+@keyframes aparecerVisor {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cambiarImagen {
+  from {
+    opacity: 0.5;
+    transform: scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* =====================================================
+   RESPONSIVE - TABLETS
+===================================================== */
+
+@media (max-width: 900px) {
+
+  .menu-page {
+    padding: 40px 5%;
+  }
+
+  .productos-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+  }
+
+  .imagen-container {
+    height: 220px;
+    min-height: 220px;
+  }
+
+  .visor-contenido {
+    max-width: 95%;
+  }
+
+  .visor-header h2 {
+    font-size: 27px;
+  }
+}
+
+/* =====================================================
+   RESPONSIVE - CELULARES
+===================================================== */
+
+@media (max-width: 600px) {
+
+  .menu-page {
+    padding: 30px 16px;
+  }
+
+  .menu-header {
+    h1 {
+      font-size: 28px;
+    }
+
+    p {
+      font-size: 15px;
+    }
+  }
+
+  .filtros {
+    gap: 8px;
+
+    button {
+      padding: 9px 15px;
+      font-size: 12px;
+    }
+  }
+
+  .productos-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .imagen-container {
+    height: 220px;
+    min-height: 220px;
+  }
+
+  .producto-info {
+    padding: 18px;
+
+    h3 {
+      font-size: 19px;
+    }
+
+    p {
+      font-size: 15px;
+    }
+  }
+
+  .producto-footer {
+    padding-top: 18px;
+
+    strong {
+      font-size: 19px;
+    }
+
+    button {
+      min-height: 45px;
+      padding: 11px 16px;
+      font-size: 14px;
+    }
+  }
+
+  .miniaturas-galeria {
+    padding: 10px 14px;
+  }
+
+  /* VISOR MÓVIL */
+
+  .visor-galeria {
+    padding: 8px;
+  }
+
+  .visor-contenido {
+    width: 100%;
+    max-width: 100%;
+    max-height: 96vh;
+    border-radius: 12px;
+  }
+
+  .visor-header {
+    padding: 12px 15px;
+
+    span {
+      font-size: 12px;
+    }
+
+    h2 {
+      font-size: 21px;
+    }
+  }
+
+  .btn-cerrar-visor {
+    width: 36px;
+    height: 36px;
+    font-size: 23px;
+  }
+
+  .visor-imagen-container {
+  width: 100%;
+  height: 55vh;
+  min-height: 280px;
+  max-height: 500px;
+  padding: 10px 38px;
+  overflow: hidden;
+  touch-action: pan-y;
+  }
+
+  .visor-flecha {
+    width: 36px;
+    height: 36px;
+    font-size: 23px;
+  }
+
+  .visor-anterior {
+    left: 5px;
+  }
+
+  .visor-siguiente {
+    right: 5px;
+  }
+
+  .visor-contador {
+    padding: 10px;
+    font-size: 13px;
+  }
+
+  .visor-miniaturas {
+    justify-content: flex-start;
+    min-height: 85px;
+    max-height: 95px;
+    padding: 10px 12px;
+
+    button {
+      flex-basis: 65px;
+      width: 65px;
+      min-width: 65px;
+      height: 58px;
+      min-height: 58px;
+    }
+  }
+
+  .visor-info {
+    padding: 10px;
+
+    h3 {
+      font-size: 20px;
+    }
+
+    strong {
+      font-size: 15px;
+    }
+  }
+}

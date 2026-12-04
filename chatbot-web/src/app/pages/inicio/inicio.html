@@ -1,0 +1,326 @@
+
+<!-- ==========================================
+     HERO PRINCIPAL
+========================================== -->
+
+<section class="hero">
+
+  <div class="hero-content">
+
+    <span class="etiqueta">
+      SAULITO EL DULCE
+    </span>
+
+    <h1>
+      El auténtico sabor del mar peruano
+    </h1>
+
+    <p>
+      Disfruta de nuestros ceviches, platos marinos
+      y especialidades preparadas con ingredientes frescos.
+    </p>
+
+    <div class="hero-buttons">
+
+      <a
+        routerLink="/menu"
+        class="btn-principal">
+
+        Ver nuestra carta
+
+      </a>
+
+      <a
+        routerLink="/carrito"
+        class="btn-secundario">
+
+        Realizar pedido
+
+      </a>
+
+    </div>
+
+  </div>
+
+  <!-- FOTOGRAFÍA DESDE POSTGRESQL -->
+
+  <div class="hero-image">
+
+    <img
+      [src]="imagenHero"
+      (error)="imagenNoDisponible($event)"
+      alt="Plato especial de Saulito el Dulce"
+    >
+
+  </div>
+
+</section>
+
+
+<!-- ==========================================
+     BIENVENIDA
+========================================== -->
+
+<section class="bienvenida">
+
+  <h2>
+    Bienvenido a Saulito el Dulce
+  </h2>
+
+  <p>
+    Tradición, frescura y calidad en cada plato.
+  </p>
+
+</section>
+
+
+<!-- ==========================================
+     PLATOS DESTACADOS
+========================================== -->
+
+<section class="productos-destacados">
+
+  <div class="titulo-seccion">
+
+    <span>
+      NUESTRA ESPECIALIDAD
+    </span>
+
+    <h2>
+      Platos destacados
+    </h2>
+
+    <p>
+      Descubre algunos de nuestros sabores marinos.
+    </p>
+
+  </div>
+
+
+  <!-- MENSAJE DE CARGA -->
+
+  <div
+    class="mensaje-carga"
+    *ngIf="cargando">
+
+    <p>
+      Cargando nuestros platos...
+    </p>
+
+  </div>
+
+
+  <!-- MENSAJE DE ERROR -->
+
+  <div
+    class="mensaje-error"
+    *ngIf="!cargando && errorCarga">
+
+    <p>
+      {{ errorCarga }}
+    </p>
+
+    <button
+      type="button"
+      class="btn-principal"
+      (click)="listarPlatosDestacados()">
+
+      Intentar nuevamente
+
+    </button>
+
+  </div>
+
+
+  <!-- TARJETAS DE PRODUCTOS -->
+
+  <div
+    class="productos-grid"
+    *ngIf="
+      !cargando &&
+      !errorCarga &&
+      platosDestacados.length > 0
+    ">
+
+    <article
+      class="producto-card"
+      *ngFor="let plato of platosDestacados">
+
+      <!-- FOTOGRAFÍA DEL PRODUCTO -->
+
+      <img
+        [src]="plato.imagen"
+        (error)="imagenNoDisponible($event)"
+        [alt]="plato.nombre"
+        loading="lazy"
+      >
+
+      <!-- INFORMACIÓN DEL PRODUCTO -->
+
+      <div class="producto-info">
+
+        <span class="categoria-producto">
+          {{ plato.categoria }}
+        </span>
+
+        <h3>
+          {{ plato.nombre }}
+        </h3>
+
+        <p>
+          {{ plato.descripcion }}
+        </p>
+
+        <div class="producto-footer">
+
+          <strong>
+            S/ {{ plato.precio | number:'1.2-2' }}
+          </strong>
+
+          <a routerLink="/menu">
+            Ver carta
+          </a>
+
+        </div>
+
+      </div>
+
+    </article>
+
+  </div>
+
+
+  <!-- CUANDO NO HAY PRODUCTOS -->
+
+  <div
+    class="mensaje-vacio"
+    *ngIf="
+      !cargando &&
+      !errorCarga &&
+      platosDestacados.length === 0
+    ">
+
+    <p>
+      Actualmente no hay platos disponibles.
+    </p>
+
+    <a
+      routerLink="/menu"
+      class="btn-principal">
+
+      Ver nuestra carta
+
+    </a>
+
+  </div>
+
+
+  <!-- BOTÓN VER TODA LA CARTA -->
+
+  <div class="productos-acciones">
+
+    <a
+      routerLink="/menu"
+      class="btn-principal">
+
+      Ver todos nuestros platos
+
+    </a>
+
+  </div>
+
+</section>
+
+
+<!-- ==========================================
+     CATEGORÍAS
+========================================== -->
+
+<section class="categorias">
+
+  <div class="titulo-seccion">
+
+    <span>
+      EXPLORA NUESTRO MENÚ
+    </span>
+
+    <h2>
+      Nuestras categorías
+    </h2>
+
+    <p>
+      Encuentra tu especialidad favorita.
+    </p>
+
+  </div>
+
+
+  <div class="categorias-grid">
+
+    <a
+      routerLink="/menu"
+      class="categoria-card">
+
+      <span>🐟</span>
+
+      <h3>
+        Ceviches
+      </h3>
+
+    </a>
+
+
+    <a
+      routerLink="/menu"
+      class="categoria-card">
+
+      <span>🍤</span>
+
+      <h3>
+        Entradas
+      </h3>
+
+    </a>
+
+
+    <a
+      routerLink="/menu"
+      class="categoria-card">
+
+      <span>🍚</span>
+
+      <h3>
+        Arroces marinos
+      </h3>
+
+    </a>
+
+
+    <a
+      routerLink="/menu"
+      class="categoria-card">
+
+      <span>🦐</span>
+
+      <h3>
+        Jaleas
+      </h3>
+
+    </a>
+
+
+    <a
+      routerLink="/menu"
+      class="categoria-card">
+
+      <span>🥤</span>
+
+      <h3>
+        Bebidas
+      </h3>
+
+    </a>
+
+  </div>
+
+</section>

@@ -1,0 +1,381 @@
+
+/* ==========================================
+   REGISTRO - SAULITO EL DULCE
+========================================== */
+
+:host {
+  display: block;
+  min-height: calc(100vh - 72px);
+  background: #f3f6fa;
+  color: #102a43;
+  font-family: inherit;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* ==========================================
+   CONTENEDOR PRINCIPAL
+========================================== */
+
+.auth-container {
+  min-height: calc(100vh - 72px);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 55px 20px;
+
+  background:
+    radial-gradient(
+      circle at 10% 10%,
+      rgba(214, 168, 75, 0.10),
+      transparent 30%
+    ),
+    linear-gradient(
+      135deg,
+      #f3f6fa,
+      #e9eff5
+    );
+}
+
+/* ==========================================
+   TARJETA DE REGISTRO
+========================================== */
+
+.auth-card {
+  width: 100%;
+  max-width: 510px;
+
+  padding: 38px 42px;
+
+  background: #ffffff;
+  border: 1px solid #e8edf2;
+  border-radius: 18px;
+
+  box-shadow:
+    0 15px 45px rgba(16, 42, 67, 0.09),
+    0 3px 10px rgba(16, 42, 67, 0.03);
+
+  animation: aparecer 0.45s ease;
+}
+
+/* ==========================================
+   ENCABEZADO
+========================================== */
+
+.auth-header {
+  text-align: center;
+  margin-bottom: 30px;
+
+  h1 {
+    color: #102a43;
+    font-size: 32px;
+    font-weight: 850;
+    letter-spacing: -0.8px;
+    margin: 0 0 12px;
+  }
+
+  p {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  &::after {
+    content: '';
+    display: block;
+    width: 55px;
+    height: 4px;
+    margin: 20px auto 0;
+    background: #d6a84b;
+    border-radius: 10px;
+  }
+}
+
+/* ==========================================
+   FORMULARIO
+========================================== */
+
+.auth-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  label {
+    color: #263b50;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  input:not([type='checkbox']) {
+    width: 100%;
+    height: 48px;
+    padding: 0 15px;
+
+    color: #102a43;
+    background: #f8fafc;
+
+    border: 1px solid #dbe3ec;
+    border-radius: 8px;
+
+    font-family: inherit;
+    font-size: 14px;
+
+    outline: none;
+    transition: all 0.25s ease;
+
+    &::placeholder {
+      color: #9aa8b7;
+    }
+
+    &:hover {
+      border-color: #aebdcb;
+    }
+
+    &:focus {
+      background: #ffffff;
+      border-color: #d6a84b;
+      box-shadow: 0 0 0 3px rgba(214, 168, 75, 0.16);
+    }
+
+    &:not(:placeholder-shown):invalid {
+      border-color: #dc6b75;
+    }
+  }
+}
+
+/* ==========================================
+   MOSTRAR CONTRASEÑA
+========================================== */
+
+.checkbox-password {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+  margin-top: -2px;
+
+  input[type='checkbox'] {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    accent-color: #c99b3e;
+    cursor: pointer;
+  }
+
+  label {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+}
+
+/* ==========================================
+   MENSAJES
+========================================== */
+
+.error-message,
+.success-message {
+  padding: 13px 15px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.error-message {
+  color: #a52834;
+  background: #fff0f1;
+  border: 1px solid #f5c6cb;
+}
+
+.success-message {
+  color: #176b43;
+  background: #eaf8f0;
+  border: 1px solid #b7e4c7;
+}
+
+/* ==========================================
+   BOTÓN CREAR CUENTA
+========================================== */
+
+.btn-auth {
+  width: 100%;
+  min-height: 51px;
+  margin-top: 5px;
+  padding: 13px 20px;
+
+  background: #d6a84b;
+  color: #102a43;
+
+  border: 2px solid #d6a84b;
+  border-radius: 9px;
+
+  font-size: 15px;
+  font-weight: 850;
+  font-family: inherit;
+
+  cursor: pointer;
+  transition: all 0.3s ease;
+
+  &:hover:not(:disabled) {
+    background: #e7bd69;
+    border-color: #e7bd69;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(214, 168, 75, 0.23);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  &:disabled {
+    background: #d9dee5;
+    border-color: #d9dee5;
+    color: #8994a1;
+    cursor: not-allowed;
+  }
+}
+
+/* ==========================================
+   PIE DE TARJETA
+========================================== */
+
+.auth-footer {
+  text-align: center;
+  margin-top: 25px;
+
+  p {
+    color: #64748b;
+    font-size: 13px;
+    margin: 0 0 17px;
+
+    a {
+      color: #b4862f;
+      font-weight: 800;
+      text-decoration: none;
+
+      &:hover {
+        color: #102a43;
+        text-decoration: underline;
+      }
+    }
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+
+    transition: color 0.2s ease;
+
+    &::before {
+      content: '←';
+      font-size: 17px;
+    }
+
+    &:hover {
+      color: #b4862f;
+    }
+  }
+}
+
+/* ==========================================
+   ANIMACIÓN
+========================================== */
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================
+   TABLETS
+========================================== */
+
+@media (max-width: 768px) {
+
+  .auth-container {
+    padding: 40px 18px;
+  }
+
+  .auth-card {
+    max-width: 480px;
+    padding: 32px;
+  }
+
+  .auth-header h1 {
+    font-size: 29px;
+  }
+}
+
+/* ==========================================
+   CELULARES
+========================================== */
+
+@media (max-width: 480px) {
+
+  :host {
+    min-height: calc(100vh - 65px);
+  }
+
+  .auth-container {
+    min-height: calc(100vh - 65px);
+    padding: 28px 14px;
+    align-items: flex-start;
+  }
+
+  .auth-card {
+    padding: 27px 21px;
+    border-radius: 14px;
+  }
+
+  .auth-header {
+    margin-bottom: 25px;
+
+    h1 {
+      font-size: 27px;
+    }
+
+    p {
+      font-size: 13px;
+    }
+  }
+
+  .auth-card form {
+    gap: 15px;
+  }
+
+  .form-group input:not([type='checkbox']) {
+    height: 47px;
+    font-size: 14px;
+  }
+
+  .btn-auth {
+    min-height: 49px;
+  }
+
+}

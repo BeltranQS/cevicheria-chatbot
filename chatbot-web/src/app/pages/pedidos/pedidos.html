@@ -1,0 +1,1084 @@
+<!-- ================================================= -->
+<!-- VISTA CLIENTE: MIS PEDIDOS -->
+<!-- ================================================= -->
+
+<div class="pedidos-container" *ngIf="esCliente">
+
+  <div class="page-header">
+    <div>
+      <h1>Mis pedidos</h1>
+      <p>Consulta tus compras y revisa el estado de tus pedidos.</p>
+    </div>
+
+    <button
+      type="button"
+      class="btn-refresh"
+      (click)="listarPedidos()"
+      [disabled]="cargando">
+      <span>↻</span> Actualizar
+    </button>
+  </div>
+
+  <!-- ERROR -->
+  <div class="alert-error" *ngIf="error">
+    {{ error }}
+
+    <button type="button" (click)="listarPedidos()">
+      Reintentar
+    </button>
+  </div>
+
+  <!-- CARGANDO -->
+  <div class="estado-cargando" *ngIf="cargando">
+    <div class="spinner"></div>
+    <p>Cargando tus pedidos...</p>
+  </div>
+
+  <!-- LISTADO DEL CLIENTE -->
+  <div class="tabla-container" *ngIf="!cargando && !error">
+
+    <div class="tabla-header">
+      <div>
+        <h2>Historial de compras</h2>
+        <p>Pedidos registrados con tu cuenta.</p>
+      </div>
+
+      <span class="cantidad-resultados">
+        {{ pedidosFiltrados.length }} pedidos
+      </span>
+    </div>
+
+    <div class="tabla-scroll">
+
+      <table *ngIf="pedidosFiltrados.length > 0">
+
+        <thead>
+          <tr>
+            <th>N.º Pedido</th>
+            <th>Fecha</th>
+            <th>Tipo de entrega</th>
+            <th>Total</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let pedido of pedidosFiltrados">
+
+            <td>
+              <strong>#{{ pedido.idPedido }}</strong>
+            </td>
+
+            <td>
+              {{ formatoFecha(pedido.fechaPedido) }}
+            </td>
+
+            <td>
+              <span
+                class="tipo-entrega"
+                [class.delivery]="pedido.tipoEntrega === 'DELIVERY'"
+                [class.recojo]="pedido.tipoEntrega === 'RECOJO'">
+
+                {{ pedido.tipoEntrega === 'DELIVERY'
+                    ? 'Delivery'
+                    : 'Recojo en local' }}
+
+              </span>
+            </td>
+
+            <td>
+              <strong class="precio">
+                S/ {{ pedido.total | number:'1.2-2' }}
+              </strong>
+            </td>
+
+            <td>
+              <span
+                class="estado-badge"
+                [ngClass]="'estado-' + pedido.estado.toLowerCase()">
+
+                {{ pedido.estado }}
+
+              </span>
+            </td>
+
+            <td>
+              <button
+                type="button"
+                class="btn-ver-detalles"
+                (click)="abrirDetalles(pedido)">
+
+                <span>👁</span>
+                Ver detalles
+
+              </button>
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+      <!-- CLIENTE SIN PEDIDOS -->
+      <div
+        class="sin-resultados"
+        *ngIf="pedidosFiltrados.length === 0">
+
+        <div class="sin-resultados-icon">📭</div>
+
+        <h3>Todavía no tienes pedidos</h3>
+
+        <p>
+          Cuando realices una compra, aparecerá aquí.
+        </p>
+
+        <a routerLink="/menu">
+          Explorar nuestra carta
+        </a>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="informacion-pedidos">
+    <span>●</span>
+    Aquí puedes consultar únicamente tus pedidos.
+  </div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- VISTA ADMINISTRADOR / PERSONAL -->
+<!-- ================================================= -->
+
+<div class="pedidos-container" *ngIf="accesoAdministrativo">
+
+  <!-- ENCABEZADO -->
+  <div class="page-header">
+
+    <div>
+      <h1>Gestión de pedidos</h1>
+      <p>Administra y supervisa los pedidos de Cevichería Saulito.</p>
+    </div>
+
+    <button
+      type="button"
+      class="btn-refresh"
+      (click)="listarPedidos()"
+      [disabled]="cargando">
+
+      <span>↻</span> Actualizar
+
+    </button>
+
+  </div>
+
+  <!-- ERROR GENERAL -->
+  <div class="alert-error" *ngIf="error">
+
+    {{ error }}
+
+    <button type="button" (click)="listarPedidos()">
+      Reintentar
+    </button>
+
+  </div>
+
+  <!-- TARJETAS DE RESUMEN -->
+  <div class="resumen-grid">
+
+    <div class="resumen-card">
+      <div class="resumen-icon total-icon">📋</div>
+
+      <div>
+        <span>Total de pedidos</span>
+        <h2>{{ totalPedidos }}</h2>
+      </div>
+    </div>
+
+    <div class="resumen-card">
+      <div class="resumen-icon pendiente-icon">⏳</div>
+
+      <div>
+        <span>Pendientes</span>
+        <h2>{{ pendientes }}</h2>
+      </div>
+    </div>
+
+    <div class="resumen-card">
+      <div class="resumen-icon preparando-icon">🍳</div>
+
+      <div>
+        <span>En preparación</span>
+        <h2>{{ preparando }}</h2>
+      </div>
+    </div>
+
+    <div class="resumen-card">
+      <div class="resumen-icon entregado-icon">✓</div>
+
+      <div>
+        <span>Entregados</span>
+        <h2>{{ entregados }}</h2>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FILTROS -->
+  <div class="filtros-container">
+
+    <div class="busqueda">
+      <span>🔍</span>
+
+      <input
+        type="text"
+        placeholder="Buscar por pedido, cliente, teléfono o correo..."
+        [(ngModel)]="buscando"
+        (ngModelChange)="aplicarFiltros()">
+    </div>
+
+    <div class="filtro-estado">
+
+      <label for="estado">Filtrar por estado:</label>
+
+      <select
+        id="estado"
+        class="filtro-select"
+        [(ngModel)]="filtroEstado"
+        (ngModelChange)="aplicarFiltros()">
+
+        <option value="TODOS">Todos los estados</option>
+        <option value="PENDIENTE">Pendiente</option>
+        <option value="CONFIRMADO">Confirmado</option>
+        <option value="PREPARANDO">Preparando</option>
+        <option value="LISTO">Listo</option>
+        <option value="ENTREGADO">Entregado</option>
+        <option value="CANCELADO">Cancelado</option>
+
+      </select>
+
+    </div>
+
+  </div>
+
+  <!-- TABLA ADMINISTRATIVA -->
+  <div class="tabla-container">
+
+    <div class="tabla-header">
+
+      <div>
+        <h2>Pedidos registrados</h2>
+        <p>Listado de pedidos recibidos por el sistema.</p>
+      </div>
+
+      <span class="cantidad-resultados">
+        {{ pedidosFiltrados.length }} resultados
+      </span>
+
+    </div>
+
+    <!-- CARGANDO -->
+    <div class="estado-cargando" *ngIf="cargando">
+
+      <div class="spinner"></div>
+      <p>Cargando pedidos...</p>
+
+    </div>
+
+    <!-- TABLA -->
+    <div class="tabla-scroll" *ngIf="!cargando && !error">
+
+      <table *ngIf="pedidosFiltrados.length > 0">
+
+        <thead>
+          <tr>
+            <th>N.º Pedido</th>
+            <th>Cliente</th>
+            <th>Fecha</th>
+            <th>Entrega</th>
+            <th>Total</th>
+            <th>Estado</th>
+            <th>Actualizar estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let pedido of pedidosFiltrados">
+
+            <td>
+              <strong>#{{ pedido.idPedido }}</strong>
+            </td>
+
+            <!-- CLIENTE -->
+            <td>
+              <div class="cliente-info">
+
+                <strong>
+                  {{ pedido.nombreCliente || 'Cliente #' + pedido.idCliente }}
+                </strong>
+
+                <small *ngIf="pedido.telefonoCliente">
+                  {{ pedido.telefonoCliente }}
+                </small>
+
+              </div>
+            </td>
+
+            <!-- FECHA -->
+            <td>
+              {{ formatoFecha(pedido.fechaPedido) }}
+            </td>
+
+            <!-- ENTREGA -->
+            <td>
+
+              <span
+                class="tipo-entrega"
+                [class.delivery]="pedido.tipoEntrega === 'DELIVERY'"
+                [class.recojo]="pedido.tipoEntrega === 'RECOJO'">
+
+                {{ pedido.tipoEntrega }}
+
+              </span>
+
+              <small
+                class="direccion"
+                *ngIf="pedido.direccionEntrega">
+
+                {{ pedido.direccionEntrega }}
+
+              </small>
+
+            </td>
+
+            <!-- TOTAL -->
+            <td>
+              <strong class="precio">
+                S/ {{ pedido.total | number:'1.2-2' }}
+              </strong>
+            </td>
+
+            <!-- ESTADO -->
+            <td>
+              <span
+                class="estado-badge"
+                [ngClass]="'estado-' + pedido.estado.toLowerCase()">
+
+                {{ pedido.estado }}
+
+              </span>
+            </td>
+
+            <!-- ACTUALIZAR ESTADO -->
+            <td>
+
+              <select
+                class="select-estado"
+                [ngClass]="'select-' + pedido.estado.toLowerCase()"
+                [ngModel]="pedido.estado"
+                (ngModelChange)="cambiarEstado(pedido, $event)"
+                [disabled]="actualizandoId !== null"
+                [attr.aria-label]="'Actualizar estado del pedido ' + pedido.idPedido">
+
+                <option
+                  *ngFor="let estado of estadosDisponibles(pedido)"
+                  [value]="estado">
+
+                  {{ estado }}
+
+                </option>
+
+              </select>
+
+              <small *ngIf="actualizandoId === pedido.idPedido">
+                Actualizando...
+              </small>
+
+            </td>
+
+            <!-- DETALLES -->
+            <td>
+
+              <button
+                type="button"
+                class="btn-ver-detalles"
+                (click)="abrirDetalles(pedido)">
+
+                <span>👁</span>
+                Ver detalles
+
+              </button>
+
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+      <!-- SIN RESULTADOS -->
+      <div
+        class="sin-resultados"
+        *ngIf="pedidosFiltrados.length === 0">
+
+        <div class="sin-resultados-icon">📭</div>
+
+        <h3>No se encontraron pedidos</h3>
+
+        <p>
+          No hay pedidos que coincidan con los filtros seleccionados.
+        </p>
+
+        <button
+          type="button"
+          (click)="buscando = ''; filtroEstado = 'TODOS'; aplicarFiltros()">
+
+          Limpiar filtros
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- INFORMACIÓN INFERIOR -->
+  <div class="informacion-pedidos">
+
+    <span>●</span>
+    Información obtenida desde PostgreSQL.
+
+  </div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- MODAL COMPARTIDO: DETALLES DEL PEDIDO -->
+<!-- ================================================= -->
+
+<div
+  class="modal-overlay"
+  *ngIf="mostrarModalDetalles"
+  (click)="cerrarDetalles()">
+
+  <div
+    class="modal-detalles"
+    (click)="$event.stopPropagation()">
+
+    <!-- ENCABEZADO -->
+    <div class="modal-header">
+
+      <div>
+        <span class="modal-subtitulo">
+          INFORMACIÓN DEL PEDIDO
+        </span>
+
+        <h2>
+          Pedido #{{ pedidoSeleccionado?.idPedido }}
+        </h2>
+      </div>
+
+      <button
+        type="button"
+        class="btn-cerrar"
+        (click)="cerrarDetalles()">
+
+        ✕
+
+      </button>
+
+    </div>
+
+    <!-- DATOS DEL CLIENTE -->
+    <div
+      class="seccion-cliente"
+      *ngIf="pedidoSeleccionado">
+
+      <h3>👤 Datos del cliente</h3>
+
+      <div class="modal-info">
+
+        <div class="info-item">
+
+          <span>Nombre completo</span>
+
+          <strong>
+            {{ pedidoSeleccionado.nombreCliente || 'No disponible' }}
+          </strong>
+
+        </div>
+
+        <div class="info-item">
+
+          <span>Teléfono</span>
+
+          <strong>
+            {{ pedidoSeleccionado.telefonoCliente || 'No registrado' }}
+          </strong>
+
+        </div>
+
+        <div class="info-item">
+
+          <span>Correo electrónico</span>
+
+          <strong>
+            {{ pedidoSeleccionado.correoCliente || 'No registrado' }}
+          </strong>
+
+        </div>
+
+        <div class="info-item">
+
+          <span>Código de cliente</span>
+
+          <strong>
+            #{{ pedidoSeleccionado.idCliente ?? 'N/D' }}
+          </strong>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- INFORMACIÓN GENERAL -->
+    <div
+      class="seccion-pedido"
+      *ngIf="pedidoSeleccionado">
+
+      <h3>📋 Información general</h3>
+
+      <div class="modal-info">
+
+        <div class="info-item">
+
+          <span>Fecha del pedido</span>
+
+          <strong>
+            {{ formatoFecha(pedidoSeleccionado.fechaPedido) }}
+          </strong>
+
+        </div>
+
+        <div class="info-item">
+
+          <span>Fecha de confirmación</span>
+
+          <strong>
+            {{
+              pedidoSeleccionado.fechaConfirmacion
+                ? formatoFecha(pedidoSeleccionado.fechaConfirmacion)
+                : 'Pendiente'
+            }}
+          </strong>
+
+        </div>
+
+        <div class="info-item">
+
+          <span>Tipo de entrega</span>
+
+          <strong>
+            {{ pedidoSeleccionado.tipoEntrega }}
+          </strong>
+
+        </div>
+
+        <div class="info-item">
+
+          <span>Estado</span>
+
+          <strong
+            class="estado-badge"
+            [ngClass]="'estado-' + pedidoSeleccionado.estado.toLowerCase()">
+
+            {{ pedidoSeleccionado.estado }}
+
+          </strong>
+
+        </div>
+
+        <div
+          class="info-item info-direccion"
+          *ngIf="pedidoSeleccionado.direccionEntrega">
+
+          <span>Dirección de entrega</span>
+
+          <strong>
+            {{ pedidoSeleccionado.direccionEntrega }}
+          </strong>
+
+        </div>
+
+        <div
+          class="info-item info-direccion"
+          *ngIf="pedidoSeleccionado.observacion">
+
+          <span>Observación general</span>
+
+          <strong>
+            {{ pedidoSeleccionado.observacion }}
+          </strong>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ================================================= -->
+    <!-- COTIZACIÓN DELIVERY: SOLO PERSONAL Y ADMIN -->
+    <!-- ================================================= -->
+
+    <div
+      class="seccion-cotizacion"
+      *ngIf="accesoAdministrativo && pedidoSeleccionado?.tipoEntrega === 'DELIVERY'">
+
+      <div class="cotizacion-header">
+
+        <div>
+
+          <span class="cotizacion-etiqueta">
+            GESTIÓN DE DELIVERY
+          </span>
+
+          <h3>🚚 Cotización de entrega</h3>
+
+          <p>
+            El personal establece el costo antes de confirmar el pedido.
+          </p>
+
+        </div>
+
+        <span
+          class="cotizacion-estado"
+          [class.cotizacion-registrada]="pedidoSeleccionado?.fechaCotizacionDelivery">
+
+          {{ pedidoSeleccionado?.fechaCotizacionDelivery
+              ? 'Cotizado'
+              : 'Pendiente de cotización' }}
+
+        </span>
+
+      </div>
+
+      <div class="formulario-cotizacion">
+
+        <div class="campo-cotizacion">
+
+          <label for="zonaDelivery">
+            Zona de entrega
+          </label>
+
+          <select
+            id="zonaDelivery"
+            name="zonaDelivery"
+            [(ngModel)]="zonaDelivery"
+            [disabled]="pedidoSeleccionado?.estado !== 'PENDIENTE' || actualizandoDeliveryId !== null">
+
+            <option value="CERCANO">Cercano</option>
+            <option value="LEJANO">Lejano</option>
+            <option value="MUY_LEJANO">Muy lejano</option>
+
+          </select>
+
+        </div>
+
+        <div class="campo-cotizacion">
+
+          <label for="costoDelivery">
+            Costo de delivery (S/)
+          </label>
+
+          <input
+            id="costoDelivery"
+            name="costoDelivery"
+            type="number"
+            min="0"
+            step="0.01"
+            placeholder="Ej. 8.00"
+            [(ngModel)]="costoDelivery"
+            [disabled]="pedidoSeleccionado?.estado !== 'PENDIENTE' || actualizandoDeliveryId !== null">
+
+        </div>
+
+      </div>
+
+      <div class="resumen-cotizacion">
+
+        <div>
+          <span>Subtotal de productos</span>
+
+          <strong>
+            S/ {{ subtotalProductos | number:'1.2-2' }}
+          </strong>
+        </div>
+
+        <div>
+          <span>Costo de delivery</span>
+
+          <strong>
+            S/ {{ (costoDelivery ?? 0) | number:'1.2-2' }}
+          </strong>
+        </div>
+
+        <div class="total-cotizacion">
+
+          <span>Total calculado (vista previa)</span>
+
+          <strong>
+            S/ {{ (subtotalProductos + (costoDelivery ?? 0)) | number:'1.2-2' }}
+          </strong>
+
+        </div>
+
+      </div>
+
+      <div class="alert-error" *ngIf="errorCotizacion">
+        {{ errorCotizacion }}
+      </div>
+
+      <div class="mensaje-cotizacion" *ngIf="mensajeCotizacion">
+        ✓ {{ mensajeCotizacion }}
+      </div>
+
+      <button
+        type="button"
+        class="btn-guardar-cotizacion"
+        (click)="guardarCotizacionDelivery()"
+        [disabled]="pedidoSeleccionado?.estado !== 'PENDIENTE' || actualizandoDeliveryId !== null">
+
+        {{ actualizandoDeliveryId !== null
+            ? 'Guardando cotización...'
+            : pedidoSeleccionado?.fechaCotizacionDelivery
+              ? 'Actualizar cotización'
+              : 'Guardar cotización' }}
+
+      </button>
+
+      <p class="ayuda-cotizacion">
+        El costo se registra manualmente para este pedido.
+        Las zonas son categorías de referencia.
+      </p>
+
+    </div>
+
+    <!-- ================================================= -->
+    <!-- PRODUCTOS DEL PEDIDO -->
+    <!-- ================================================= -->
+
+    <div class="modal-productos">
+
+      <h3>🛒 Productos solicitados</h3>
+
+      <!-- CARGANDO -->
+      <div class="estado-cargando" *ngIf="cargandoDetalles">
+
+        <div class="spinner"></div>
+        <p>Cargando productos del pedido...</p>
+
+      </div>
+
+      <!-- ERROR -->
+      <div class="alert-error" *ngIf="errorDetalles">
+
+        {{ errorDetalles }}
+
+        <button
+          type="button"
+          (click)="cargarDetalles(pedidoSeleccionado!.idPedido)">
+
+          Reintentar
+
+        </button>
+
+      </div>
+
+      <!-- TABLA -->
+      <div
+        class="tabla-scroll tabla-productos-scroll"
+        *ngIf="!cargandoDetalles && !errorDetalles">
+
+        <table *ngIf="detallesPedido.length > 0">
+
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Cantidad</th>
+              <th>Precio unitario</th>
+              <th>Subtotal</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr *ngFor="let detalle of detallesPedido">
+
+              <td>
+
+                <strong>
+                  {{ detalle.nombreProducto }}
+                </strong>
+
+                <small
+                  class="observacion-producto"
+                  *ngIf="detalle.observacion">
+
+                  Nota: {{ detalle.observacion }}
+
+                </small>
+
+              </td>
+
+              <td>
+                {{ detalle.cantidad }}
+              </td>
+
+              <td>
+                S/ {{ detalle.precioUnitario | number:'1.2-2' }}
+              </td>
+
+              <td>
+
+                <strong class="precio">
+                  S/ {{ detalle.subtotal | number:'1.2-2' }}
+                </strong>
+
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+        <div
+          class="sin-resultados"
+          *ngIf="detallesPedido.length === 0">
+
+          <p>Este pedido no tiene productos registrados.</p>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ================================================= -->
+    <!-- HISTORIAL DE ESTADOS -->
+    <!-- ================================================= -->
+
+    <div class="seccion-historial">
+
+      <div class="historial-encabezado">
+
+        <div>
+
+          <span class="historial-etiqueta">
+            TRAZABILIDAD
+          </span>
+
+          <h3>🕘 Historial de estados</h3>
+
+          <p>
+            Registro cronológico de los cambios realizados en el pedido.
+          </p>
+
+        </div>
+
+        <button
+          type="button"
+          class="btn-actualizar-historial"
+          *ngIf="pedidoSeleccionado"
+          (click)="cargarHistorial(pedidoSeleccionado.idPedido)"
+          [disabled]="cargandoHistorial">
+
+          {{ cargandoHistorial ? 'Actualizando...' : '↻ Actualizar' }}
+
+        </button>
+
+      </div>
+
+      <!-- CARGANDO -->
+      <div class="historial-cargando" *ngIf="cargandoHistorial">
+
+        <div class="spinner"></div>
+        <p>Cargando historial...</p>
+
+      </div>
+
+      <!-- ERROR -->
+      <div class="alert-error" *ngIf="errorHistorial">
+
+        {{ errorHistorial }}
+
+        <button
+          type="button"
+          *ngIf="pedidoSeleccionado"
+          (click)="cargarHistorial(pedidoSeleccionado.idPedido)">
+
+          Reintentar
+
+        </button>
+
+      </div>
+
+      <!-- LISTA DEL HISTORIAL -->
+      <div
+        class="historial-lista"
+        *ngIf="!cargandoHistorial && !errorHistorial && historialPedido.length > 0">
+
+        <div
+          class="historial-item"
+          *ngFor="let registro of historialPedido">
+
+          <div class="historial-marcador"></div>
+
+          <div class="historial-contenido">
+
+            <div class="historial-estados">
+
+              <span
+                class="historial-estado-anterior"
+                *ngIf="registro.estadoAnterior">
+
+                {{ registro.estadoAnterior }}
+
+              </span>
+
+              <span
+                class="historial-flecha"
+                *ngIf="registro.estadoAnterior">
+
+                →
+
+              </span>
+
+              <span
+                class="historial-estado-nuevo"
+                [ngClass]="'estado-' + registro.estadoNuevo.toLowerCase()">
+
+                {{ registro.estadoNuevo }}
+
+              </span>
+
+            </div>
+
+            <div class="historial-datos">
+
+              <span>
+                <strong>Fecha:</strong>
+                {{ formatoFecha(registro.fechaCambio) }}
+              </span>
+
+              <span>
+                <strong>Usuario:</strong>
+                {{ registro.usuarioAccion || 'No identificado' }}
+              </span>
+
+              <span *ngIf="registro.idUsuario !== null">
+                <strong>ID usuario:</strong>
+                {{ registro.idUsuario }}
+              </span>
+
+            </div>
+
+            <p
+              class="historial-observacion"
+              *ngIf="registro.observacion">
+
+              {{ registro.observacion }}
+
+            </p>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- SIN HISTORIAL -->
+      <div
+        class="historial-vacio"
+        *ngIf="!cargandoHistorial && !errorHistorial && historialPedido.length === 0">
+
+        <span>📭</span>
+
+        <p>
+          Este pedido todavía no tiene movimientos registrados.
+        </p>
+
+      </div>
+
+    </div>
+
+    <!-- ================================================= -->
+    <!-- RESUMEN ECONÓMICO -->
+    <!-- ================================================= -->
+
+    <div
+      class="resumen-modal"
+      *ngIf="!cargandoDetalles && !errorDetalles && detallesPedido.length > 0">
+
+      <div class="resumen-linea">
+
+        <span>Subtotal de productos</span>
+
+        <strong>
+          S/ {{ subtotalProductos | number:'1.2-2' }}
+        </strong>
+
+      </div>
+
+      <div class="resumen-linea">
+
+        <span>Costo de delivery</span>
+
+        <strong>
+          S/ {{ pedidoSeleccionado?.costoDelivery | number:'1.2-2' }}
+        </strong>
+
+      </div>
+
+      <div class="resumen-linea resumen-total">
+
+        <span>Total del pedido</span>
+
+        <strong>
+          S/ {{ pedidoSeleccionado?.total | number:'1.2-2' }}
+        </strong>
+
+      </div>
+
+    </div>
+
+    <!-- PIE DEL MODAL -->
+    <div class="modal-footer">
+
+      <button
+        type="button"
+        class="btn-cerrar-modal"
+        (click)="cerrarDetalles()">
+
+        Cerrar
+
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
